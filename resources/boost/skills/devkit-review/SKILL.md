@@ -18,6 +18,15 @@ governing rule, evidence and minimal correction. Personal preferences and
 unrelated issues are outside required corrections. Check naming, logical blocks,
 responsibility, current consumers, security and relevant transaction behavior.
 
+Apply the Identifier names section of the coding standard at
+`vendor/svchk-dev/ai-devkit/standards/coding.md` to new and renamed methods,
+classes and variables in the owned change. Inspect their implementation and
+relevant uses. For a confirmed violation, cite its location, explain the meaning
+implied by the name and the actual behavior, responsibility or value, and
+suggest a more accurate name. Accept equally clear names. Return
+`changes required` for confirmed violations and include them in the structured
+findings when the client requests them.
+
 Do not edit, format, commit, publish or launch another reviewer. Return passed,
 changes required or incomplete with reviewed scope and unavailable evidence.
 Substantive final edits need follow-up review; invoking a reviewer alone is not

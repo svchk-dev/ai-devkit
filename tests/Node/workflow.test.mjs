@@ -21,8 +21,8 @@ async function startTask(root, options = {}) {
     return registerTask(root, 'session-a', { id: 'task-a', mode: 'change', profile: 'docs', paths: ['README.md'], ...options });
 }
 
-async function reviewedTask(root) {
-    await runCheck(root, 'session-a', 'docs');
+async function reviewedTask(root, { check = 'docs', verdict = 'passed', findings = [] } = {}) {
+    await runCheck(root, 'session-a', check);
     const request = await prepareReview(root, 'session-a');
     await handleEvent(event(root, 'PostToolUse', {
         tool_name: 'spawn_agent', tool_input: { agent_type: 'project_reviewer', message: request.marker },
@@ -31,7 +31,7 @@ async function reviewedTask(root) {
     const result = {
         schemaVersion: 1, requestId: request.id, taskId: request.taskId, baseline: request.baseline,
         snapshotId: request.snapshotId, ruleIdentity: request.ruleIdentity, checkReceiptIds: request.checkReceiptIds,
-        reviewedPaths: request.paths, verdict: 'passed', findings: [], limitations: [],
+        reviewedPaths: request.paths, verdict, findings, limitations: [],
     };
     await handleEvent(event(root, 'SubagentStop', {
         agent_id: 'reviewer-a', last_assistant_message: '```devkit-review-result\n' + JSON.stringify(result) + '\n```',
@@ -494,6 +494,51 @@ test('accepts only observed completed reviewer results for the matching snapshot
     assert.deepEqual(output, {});
     assert.equal(readState(root, 'session-a').activeTask, null);
     await assert.rejects(registerTask(root, 'session-a', { id: 'task-a', mode: 'read-only', paths: [] }), /already exists/u);
+});
+
+test('blocks completion for a confirmed naming violation until a fresh review passes', async (context) => {
+    const path = 'src/CacheReadScope.js';
+    const root = await fixture(context, {
+        'devkit.json': JSON.stringify({
+            schemaVersion: 1,
+            checks: { syntax: ['node', '--check', path] },
+            verificationProfiles: { runtime: ['syntax'] },
+        }),
+        [path]: 'export class CacheReadScope {}\n',
+    });
+    const source = [
+        'export class CacheReadScope {',
+        '    cacheUnavailable = false;',
+        '',
+        '    bypass() {',
+        '        return this.cacheUnavailable;',
+        '    }',
+        '}',
+        '',
+    ].join('\n');
+    await startTask(root, { profile: 'runtime', paths: [path] });
+    writeFileSync(join(root, path), source);
+
+    await reviewedTask(root, {
+        check: 'syntax', verdict: 'changes required', findings: [{
+            path, line: 4, rule: 'Identifier names',
+            description: 'bypass() implies an action but only reads whether the cache is unavailable.',
+            correction: 'Rename the method to isCacheUnavailable().',
+        }],
+    });
+    await requestCheckpoint(root, 'session-a', 'complete');
+    const rejection = await handleEvent(event(root, 'Stop'));
+
+    assert.equal(rejection.decision, 'block');
+    assert.match(rejection.reason, /^Devkit completion requirements: Obtain a completed current independent project review\. Correct actionable omissions,/u);
+    assert.equal(activeTask(readState(root, 'session-a')).review.verdict, 'changes required');
+
+    writeFileSync(join(root, path), source.replace('bypass()', 'isCacheUnavailable()'));
+    await reviewedTask(root, { check: 'syntax' });
+    await requestCheckpoint(root, 'session-a', 'complete');
+
+    assert.deepEqual(await handleEvent(event(root, 'Stop')), {});
+    assert.equal(readState(root, 'session-a').activeTask, null);
 });
 
 test('rejects a writing reviewer even after original bytes are restored', async (context) => {

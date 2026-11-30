@@ -49,6 +49,25 @@ Preserve behavior coverage at the actual production boundary. Remove obsolete
 test-only APIs together with assertions of their declaration/delegation; document
 supported API removals and named-argument adoption in the project's upgrade notes.
 
+## Identifier names
+
+Choose new and renamed identifiers that are clear where they are used. Reuse a
+term already established in the project, language or framework for the same
+concept. For a new concept, use familiar programming terms and enough context
+to convey the identifier's meaning. Follow external naming contracts and
+documented local exceptions.
+
+Name a method for the operation it performs or the condition it tests. Use
+familiar predicate forms such as `is`, `has` or `can` when they fit the condition.
+Use `try` for an expected unsuccessful outcome that callers can observe. For
+example, `isCacheUnavailable()` reads whether the cache is unavailable and
+`tryMarkCacheUnavailable()` attempts to record that state and reports success.
+Use `markCacheUnavailable()` when the method simply records the state.
+
+Name a class for its responsibility and a variable for the value it holds.
+For example, `InvoicePdfRenderer` renders invoices as PDFs and
+`$invoiceTotalInCents` includes the unit that callers need to interpret the value.
+
 ## Dependency and variable names
 
 Name collaborator properties, parameters, locals and closure captures after the

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.7.1 (2026-11-30)
+
+- Define clear names for methods, classes and variables and apply the naming
+  criteria in the independent review required by the Codex completion hook.
+
 ## v0.7.0 (2026-11-30)
 
 - Document explicit validation guards and check discarded `#[\NoDiscard]`

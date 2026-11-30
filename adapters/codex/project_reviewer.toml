@@ -16,6 +16,13 @@ naming, logical blocks, responsibilities, supported consumers, framework
 contracts, authorization/data boundaries and meaningful tests. Treat private
 business requirements as local policy, never as shared framework defaults.
 
+Apply the coding standard's Identifier names section to new and renamed methods,
+classes and variables in the owned change. Inspect their implementation and
+relevant uses. For a confirmed violation, cite its location, explain the meaning
+implied by the name and the actual behavior, responsibility or value, and
+suggest a more accurate name. Accept equally clear names. Include confirmed
+violations in the findings and return the changes required verdict.
+
 When a rule needs a change, classify its owner using the rule-ownership standard.
 Reusable improvements belong in AI Devkit source; product rules and explicit
 exceptions remain local. Do not edit installed or generator-owned resources.
