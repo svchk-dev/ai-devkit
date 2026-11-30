@@ -6,7 +6,10 @@ export const checkCommands = Object.freeze({
     full: ['make', ['check']], tooling: ['make', ['agent-test']],
     'php-rules': ['make', ['test']], compatibility: ['make', ['agent-rehearsal']],
 });
-export const objectiveRuleIdentifiers = ['devkit.dependencyName', 'devkit.eventJobName', 'devkit.enumCase', 'devkit.componentService'];
+export const objectiveRuleIdentifiers = [
+    'devkit.dependencyName', 'devkit.eventJobName', 'devkit.enumCase', 'devkit.componentService',
+    'method.resultDiscarded', 'staticMethod.resultDiscarded',
+];
 const defaults = { docs: ['docs'], php: ['full', 'docs', 'conventions', 'format'], runtime: ['full', 'docs', 'conventions', 'format'], tooling: ['docs', 'tooling', 'format', 'analyse', 'php-rules', 'compatibility', 'conventions'] };
 
 export function configuredCommands(root) {

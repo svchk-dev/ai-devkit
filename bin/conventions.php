@@ -157,7 +157,23 @@ $namespace = json_encode($adapter['namespace'] ?? 'App', JSON_THROW_ON_ERROR);
 $areaLayout = ($adapter['architecture']['mode'] ?? 'areas') === 'areas' ? 'true' : 'false';
 $includes = json_encode($toolkitRoot . '/config/conventions.neon', JSON_THROW_ON_ERROR);
 $cache = json_encode($configurationDirectory . '/phpstan', JSON_THROW_ON_ERROR);
-$configuration = "includes:\n    - " . $includes . "\nparameters:\n    level: null\n    customRulesetUsed: true\n    tmpDir: " . $cache . "\n    devkitNamespace: " . $namespace . "\n    devkitAreaLayout: " . $areaLayout . "\n";
+$configuration = <<<NEON
+    includes:
+        - $includes
+    rules:
+        - PHPStan\Rules\Methods\CallToMethodStatementWithNoDiscardRule
+        - PHPStan\Rules\Methods\CallToStaticMethodStatementWithNoDiscardRule
+    parameters:
+        level: null
+        customRulesetUsed: true
+        checkThisOnly: false
+        tmpDir: $cache
+        devkitNamespace: $namespace
+        devkitAreaLayout: $areaLayout
+        ignoreErrors:
+            - identifiers: [method.inVoidCast, staticMethod.inVoidCast]
+              reportUnmatched: false
+    NEON;
 file_put_contents($configurationPath, $configuration);
 
 $process = new Process(
@@ -218,7 +234,10 @@ foreach ($baseline as $diagnostic) {
 }
 
 $newDiagnostics = [];
-$projectRuleIdentifiers = ['devkit.dependencyName', 'devkit.eventJobName', 'devkit.enumCase', 'devkit.componentService'];
+$projectRuleIdentifiers = [
+    'devkit.dependencyName', 'devkit.eventJobName', 'devkit.enumCase', 'devkit.componentService',
+    'method.resultDiscarded', 'staticMethod.resultDiscarded',
+];
 
 foreach ($diagnostics as $diagnostic) {
     $identity = json_encode([$diagnostic['file'], $diagnostic['rule'], $diagnostic['message']], JSON_THROW_ON_ERROR);

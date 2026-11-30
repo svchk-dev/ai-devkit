@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.7.0 (2026-11-30)
+
+- Document explicit validation guards and check discarded `#[\NoDiscard]`
+  method results in scoped PHP conventions.
+
 ## v0.6.0 (2026-11-27)
 
 - Create changes with the project's OpenSpec CLI. **Breaking adapter change.**

@@ -28,6 +28,14 @@ boundaries. Repeat a guard where another entry point requires it; avoid redundan
 guards for conditions guaranteed by types or contracts. Catch failures where they
 can be handled meaningfully, not to hide them behind empty catches or fallbacks.
 
+### Method results and validation
+
+Use the result of a method whose purpose is to provide a value. When you only
+need validation, call a named `void` guard. For example, consume `$this->ttl()`
+when you need the TTL and call a private `validateTtl()` when you only need the
+check. The accessor can share that guard. Use `#[\NoDiscard]` on PHP 8.5 methods
+with a required result. Side-effecting commands may return an optional result.
+
 ## Production and test boundaries
 
 Every production method must serve a current runtime workflow, required framework

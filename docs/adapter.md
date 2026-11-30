@@ -74,6 +74,11 @@ Run the installed `agent-runtime/cli.mjs` directly for task registration, scope
 changes, declared checks, review preparation and checkpoints. Set `checks` and
 `verificationProfiles` in `.devkit` to describe the project's actual commands
 and required checks. These can invoke installed tools directly.
+Use `php vendor/svchk-dev/ai-devkit/bin/conventions.php` as the `conventions`
+command to check required PHP method results, including `#[\NoDiscard]`, at
+completion for a verification profile that lists `conventions`.
+If you supply `objectiveRuleIdentifiers`, include `method.resultDiscarded` and
+`staticMethod.resultDiscarded` to recognize existing findings in the baseline.
 List additional runtime paths in `inputSets.codePaths` when a project keeps
 code or interface assets outside the default source layout. A documentation
 task cannot cover those paths. Runtime receipts include maintained files there.

@@ -58,6 +58,117 @@ final class ConventionsTest extends TestCase
         }
     }
 
+    public function test_scoped_check_reports_new_discarded_method_results(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $directory = $root . '/tmp/method-results-' . bin2hex(random_bytes(8));
+        mkdir($directory . '/state', 0755, true);
+        symlink($root . '/vendor', $directory . '/vendor');
+        file_put_contents($directory . '/devkit.json', '{"schemaVersion":1,"stateDirectory":"state"}');
+
+        $source = <<<'PHP'
+            <?php
+
+            final class CacheSettings
+            {
+                #[\NoDiscard]
+                public function ttl(): int
+                {
+                    $ttl = config('cache.ttl', 300);
+                    $this->validateTtl($ttl);
+
+                    return $ttl;
+                }
+
+                #[\NoDiscard]
+                public static function defaultTtl(): int
+                {
+                    return 300;
+                }
+
+                public function validate(): void
+                {
+                    $this->validateTtl(config('cache.ttl', 300));
+                }
+
+                public function logRefresh(): bool
+                {
+                    return error_log('Cache refreshed.');
+                }
+
+                private function validateTtl(mixed $ttl): void
+                {
+                    if (!is_int($ttl) || $ttl < 1) {
+                        throw new InvalidArgumentException('Expected a positive TTL.');
+                    }
+                }
+            }
+
+            function refresh(CacheSettings $settings, ?CacheSettings $other): int
+            {
+                // Discarded calls
+                $settings->validate();
+                $settings->logRefresh();
+                (void) $settings->logRefresh();
+
+                return $settings->ttl() + CacheSettings::defaultTtl();
+            }
+            PHP;
+        $discardedCalls = <<<'PHP'
+                $settings->ttl();
+                $other?->ttl();
+                CacheSettings::defaultTtl();
+            PHP;
+        $path = $directory . '/CacheSettings.php';
+        file_put_contents($path, str_replace('    // Discarded calls', $discardedCalls, $source));
+        $scope = [
+            'paths' => ['CacheSettings.php'],
+            'baseline' => [],
+        ];
+        $scopePath = $directory . '/state/scope.json';
+        file_put_contents($scopePath, json_encode($scope, JSON_THROW_ON_ERROR));
+
+        try {
+            $process = new Process(
+                [PHP_BINARY, $root . '/bin/conventions.php'],
+                $directory,
+                ['DEVKIT_AGENT_SCOPE_FILE' => 'state/scope.json'],
+                timeout: 30
+            );
+            $process->run();
+
+            self::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+            $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame([], $report['errors']);
+            self::assertSame([
+                'method.resultDiscarded',
+                'method.resultDiscarded',
+                'staticMethod.resultDiscarded',
+            ], array_column($report['diagnostics'], 'rule'));
+            self::assertSame([], $report['preexisting']);
+
+            $scope['baseline'] = [$report['diagnostics'][0]];
+            file_put_contents($scopePath, json_encode($scope, JSON_THROW_ON_ERROR));
+            $process->run();
+
+            self::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+            self::assertSame([
+                'diagnostics' => array_slice($report['diagnostics'], 1),
+                'preexisting' => $scope['baseline'],
+                'errors' => [],
+            ], json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR));
+
+            file_put_contents($path, $source);
+            $process->run();
+
+            self::assertSame(0, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+            self::assertSame(['diagnostics' => [], 'preexisting' => [], 'errors' => []], json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR));
+        } finally {
+            $filesystem = new Filesystem;
+            $filesystem->deleteDirectory($directory);
+        }
+    }
+
     #[DataProvider('examples')]
     public function test_reports_conventions_in_an_independent_namespace(string $filename, string $declaration, ?string $expected): void
     {
