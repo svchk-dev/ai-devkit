@@ -386,23 +386,44 @@ test('does not repeat unchanged context across tool paths or user prompts but re
     assert.ok(resumed.hookSpecificOutput.additionalContext);
 });
 
-test('requires a new checkpoint after progress and a subsequent edited turn', async (context) => {
+test('preserves an explicit handoff across unchanged turns and requires a checkpoint after edits', async (context) => {
     const root = await fixture(context);
     await startTask(root);
     await requestCheckpoint(root, 'session-a', 'progress', 'Implementation continues.');
 
     assert.deepEqual(await handleEvent(event(root, 'Stop')), {});
 
+    const unknownTurn = await handleEvent(event(root, 'Stop', { turn_id: undefined }));
+    assert.equal(unknownTurn.decision, 'block');
+
+    assert.deepEqual(await handleEvent(event(root, 'Stop', { turn_id: 'turn-b' })), {});
+    assert.equal(activeTask(readState(root, 'session-a')).lastHandoff.outcome, 'progress');
+
     writeFileSync(join(root, 'README.md'), 'later edit\n');
-    const later = await handleEvent(event(root, 'Stop', { turn_id: 'turn-b' }));
+    const later = await handleEvent(event(root, 'Stop', { turn_id: 'turn-c' }));
 
     assert.equal(later.decision, 'block');
     assert.equal(activeTask(readState(root, 'session-a')).checkpoint, null);
 
-    const repeat = await handleEvent(event(root, 'Stop', { turn_id: 'turn-b', stop_hook_active: true }));
+    const repeat = await handleEvent(event(root, 'Stop', { turn_id: 'turn-c', stop_hook_active: true }));
 
     assert.match(repeat.systemMessage, /incomplete/u);
     assert.equal(activeTask(readState(root, 'session-a')).status, 'active');
+});
+
+test('a later verification run requires a fresh handoff without source changes', async (context) => {
+    const root = await fixture(context);
+    await startTask(root);
+    await requestCheckpoint(root, 'session-a', 'incomplete', 'Verification is pending.');
+
+    assert.deepEqual(await handleEvent(event(root, 'Stop')), {});
+    await handleEvent(event(root, 'UserPromptSubmit', { turn_id: 'turn-b' }));
+    assert.equal((await runCheck(root, 'session-a', 'docs')).outcome, 'passed');
+
+    const later = await handleEvent(event(root, 'Stop', { turn_id: 'turn-b' }));
+
+    assert.equal(later.decision, 'block');
+    assert.match(later.reason, /single-use checkpoint/u);
 });
 
 test('isolates reviewer turns and Stop from the parent checkpoint', async (context) => {
@@ -642,6 +663,51 @@ test('correlates opaque assignment text only through the exact request task name
 
     assert.notEqual(nextRequest.taskName, request.taskName);
     assert.equal(activeTask(readState(root, 'session-a')).reviewRequest.agentId, null);
+});
+
+test('credits an observed Desktop reviewer with opaque assignment metadata and an exact prepared task name', async (context) => {
+    const root = await fixture(context);
+    await startTask(root);
+    await runCheck(root, 'session-a', 'docs');
+    const request = await prepareReview(root, 'session-a');
+    const child = `/root/${request.taskName}`;
+    const spawnDesktop = (taskName, childName) => handleEvent(event(root, 'PostToolUse', {
+        tool_name: 'collaborationspawn_agent',
+        tool_input: { task_name: taskName, message: 'opaque-client-assignment' },
+        tool_response: { task_name: childName },
+    }));
+
+    await spawnDesktop('unrelated_task', child);
+    await spawnDesktop(request.taskName, '/root/unrelated_task');
+    await handleEvent(event(root, 'PostToolUse', {
+        tool_name: 'collaborationspawn_agent',
+        tool_input: { task_name: 'unrelated_task' },
+        tool_response: 'null',
+    }));
+    assert.equal(activeTask(readState(root, 'session-a')).reviewRequest.agentId, null);
+
+    await spawnDesktop(request.taskName, child);
+    assert.equal(activeTask(readState(root, 'session-a')).reviewRequest.agentId, child);
+    assert.equal(activeTask(readState(root, 'session-a')).review, null);
+
+    const result = {
+        schemaVersion: 1, requestId: request.id, taskId: request.taskId, baseline: request.baseline,
+        snapshotId: request.snapshotId, ruleIdentity: request.ruleIdentity, checkReceiptIds: request.checkReceiptIds,
+        reviewedPaths: request.paths, verdict: 'passed', findings: [], limitations: [],
+    };
+    const complete = (agentId) => handleEvent(event(root, 'SubagentStop', {
+        agent_id: agentId, last_assistant_message: '```devkit-review-result\n' + JSON.stringify(result) + '\n```',
+    }));
+
+    await complete('/root/unrelated_task');
+    assert.equal(activeTask(readState(root, 'session-a')).review, null);
+
+    await complete(child);
+    assert.equal(await reviewIsCurrent(root, activeTask(readState(root, 'session-a'))), true);
+
+    await requestCheckpoint(root, 'session-a', 'complete');
+    assert.deepEqual(await handleEvent(event(root, 'Stop')), {});
+    assert.equal(activeTask(readState(root, 'session-a')), null);
 });
 
 test('correlates follow-up only to a previously observed separate reviewer in the current policy', async (context) => {

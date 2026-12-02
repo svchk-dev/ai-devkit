@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.7.2 (2026-12-02)
+
+- Associate Codex Desktop reviews with their exact prepared request when the
+  client omits the reviewer role and exposes the matching child task.
+- Keep pending work visible without repeating a completion warning on later
+  turns over unchanged task inputs.
+
 ## v0.7.1 (2026-11-30)
 
 - Define clear names for methods, classes and variables and apply the naming

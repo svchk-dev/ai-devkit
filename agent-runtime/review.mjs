@@ -61,7 +61,7 @@ export async function prepareReview(root, sessionId) {
 
 function toolResponse(response) {
     if (typeof response === 'string') {
-        try { return JSON.parse(response); } catch { return {}; }
+        try { return JSON.parse(response) ?? {}; } catch { return {}; }
     }
 
     if (response && Array.isArray(response.content)) {
@@ -82,12 +82,18 @@ export function observeReviewerInvocation(task, event, state) {
     if (followup && knownTarget?.policyIdentity !== state.coveragePolicyIdentity) return;
 
     const message = event.tool_input?.message ?? event.tool_input?.prompt ?? '';
-    const usesReviewer = Boolean(knownTarget) || event.tool_input?.agent_type === 'project_reviewer' || message.includes('.codex/agents/project_reviewer.toml');
-
-    if (!usesReviewer) return;
-
     const response = toolResponse(event.tool_response);
     const agentId = followup ? event.tool_input.target : response.agent_id ?? response.id ?? response.task_name;
+    const matchesTaskName = !followup && request?.taskName && event.tool_input?.task_name === request.taskName;
+    const matchesDesktopRequest = matchesTaskName
+        && ['collaboration.spawn_agent', 'collaborationspawn_agent'].includes(event.tool_name)
+        && event.tool_input?.agent_type === undefined
+        && response.task_name === `/root/${request.taskName}`
+        && agentId === response.task_name;
+    const usesReviewer = Boolean(knownTarget) || event.tool_input?.agent_type === 'project_reviewer'
+        || message.includes('.codex/agents/project_reviewer.toml') || matchesDesktopRequest;
+
+    if (!usesReviewer) return;
 
     if (typeof agentId !== 'string' || !agentId || agentId === state.sessionId || agentId === '/root') {
         throw new Error('Reviewer invocation returned no separate correlatable runtime agent id.');
@@ -95,8 +101,6 @@ export function observeReviewerInvocation(task, event, state) {
 
     state.observedReviewers ??= {};
     state.observedReviewers[agentId] = { policyIdentity: state.coveragePolicyIdentity, completed: false };
-
-    const matchesTaskName = !followup && request?.taskName && event.tool_input?.task_name === request.taskName;
 
     if (request && (matchesTaskName || message.includes(`DEVKIT_REVIEW_REQUEST:${request.id}`))) request.agentId = agentId;
 }

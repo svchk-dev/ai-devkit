@@ -25,6 +25,18 @@ export async function completionRequirements(root, state, task) {
     return missing;
 }
 
+function handoffInputIdentity(state, task) {
+    return digest([
+        state.generation,
+        state.inputHash,
+        task.scopeRevision,
+        Object.values(task.receipts).map((receipt) => receipt.id),
+        task.reviewRequest?.id,
+        task.reviewRequest?.agentId,
+        task.review?.verdict,
+    ]);
+}
+
 export async function assessCompletion(root, state, task, event) {
     if (!task) return {};
 
@@ -38,8 +50,18 @@ export async function assessCompletion(root, state, task, event) {
     if (!valid) missing.push(`Create a single-use checkpoint for this runtime turn with ${agentCommand} checkpoint.`);
 
     if (valid && checkpoint.outcome !== 'complete') {
-        task.lastHandoff = { outcome: checkpoint.outcome, reason: checkpoint.reason, turnId: event.turn_id };
+        task.lastHandoff = {
+            outcome: checkpoint.outcome,
+            reason: checkpoint.reason,
+            turnId: event.turn_id,
+            inputIdentity: handoffInputIdentity(state, task),
+        };
 
+        return {};
+    }
+
+    if (!checkpoint && event.turn_id && task.lastHandoff?.turnId !== event.turn_id
+        && task.lastHandoff?.inputIdentity === handoffInputIdentity(state, task)) {
         return {};
     }
 

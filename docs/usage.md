@@ -155,6 +155,15 @@ start, scope, check, review, checkpoint and recover operations. Every operation
 requires --session. See the adapter's declared checks and local policy before
 executing a mutating operation.
 
+Use the prepared request's task name when launching a reviewer. Codex Desktop
+can identify the reviewer by the matching child task it returns when it omits
+the role. The child still needs to finish and supply the matching review result.
+
+An explicit progress, waiting or incomplete checkpoint leaves the task pending.
+Later turns can inspect unchanged work without another completion warning.
+Record a new checkpoint after changing verification evidence or repository inputs,
+and always provide current checks and review when completing a change.
+
 ## Publication prerequisites
 
 Maintainers follow the [AI Devkit release policy](releases.md) for version
