@@ -12,6 +12,10 @@ helpers for substantial internal steps and focused collaborators for independent
 responsibilities with their own dependencies. Do not split a small workflow into
 one class per statement. Keep useful protected extension contracts intact.
 
+Consider extracting a PHP trait when multiple classes need the same focused
+behavior as part of their API or lifecycle. Make the trait's requirements on
+those classes explicit and declare required methods as abstract where appropriate.
+
 Use pragmatic SOLID: introduce interfaces, base classes, repositories and layers
 for a current responsibility or supported extension, not by symmetry. Eloquent
 can serve straightforward persistence directly. A repository is useful for a

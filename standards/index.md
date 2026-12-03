@@ -9,7 +9,7 @@ change installed toolkit files to customize a project.
 | Adding, correcting or relocating a rule | [Rule ownership](rule-ownership.md) |
 | Any maintained code, tests or executable fixtures | [Coding standards](coding.md) in full |
 | Consumer project architecture | [Architecture default](architecture.md) |
-| Laravel persistence, input, caching or events | [Laravel boundaries](laravel.md) |
+| Laravel routing, persistence, input, caching or events | [Laravel boundaries](laravel.md) |
 | Selecting or reviewing test coverage | [Testing](testing.md) |
 | Filament administration | [Optional Filament profile](filament.md) |
 | Agent task/review/completion | [Agent workflow](workflow.md) |

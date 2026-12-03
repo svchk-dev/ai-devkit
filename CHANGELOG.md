@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.7.3 (2026-12-03)
+
+- Document when to use PHP traits for shared behavior and how to make their
+  requirements explicit.
+- Define what belongs in Laravel route files and when to use a controller action.
+
 ## v0.7.2 (2026-12-02)
 
 - Associate Codex Desktop reviews with their exact prepared request when the

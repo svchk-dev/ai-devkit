@@ -3,6 +3,38 @@
 Check installed package versions and version-specific documentation before using
 ecosystem APIs. Prefer Laravel's current facilities and existing abstractions.
 
+## HTTP routing
+
+Keep HTTP route files such as `routes/web.php` focused on registering routes,
+names, constraints and middleware. Limit route group callbacks to route
+registration. Use `Route::view()` to render a view with optional fixed data and
+`Route::redirect()` for a fixed redirect. A route action closure may return a
+simple fixed response.
+
+Use a controller action when an endpoint interprets or validates request input,
+loads or transforms data, makes application decisions, or performs side effects.
+Keep controllers focused on coordinating the HTTP request and response. Delegate
+substantial or reusable business logic to the appropriate feature service or model.
+
+This route action puts the catalog query and view preparation in the route file.
+
+```php
+Route::get('/catalog', static function (): View {
+    $products = Product::query()
+        ->where('is_available', true)
+        ->get();
+
+    return view('catalog.index', ['products' => $products]);
+});
+```
+
+Move the query and response into `CatalogController::index()` and register that
+action in the route file.
+
+```php
+Route::get('/catalog', [CatalogController::class, 'index']);
+```
+
 ## Storage and configuration
 
 Use simple Laravel migrations without speculative table/column existence checks.
