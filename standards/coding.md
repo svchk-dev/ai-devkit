@@ -122,6 +122,23 @@ manually read every changed method/callback and complete new file for grouping.
 
 ## Classes and typed objects
 
+When writing or reviewing new or materially changed PHP, check which values
+form a single record or describe the same operation's environment. Use their
+role and how callers use them to decide whether to introduce a type.
+
+- Prefer a feature-local data transfer object (DTO) when a function, method or
+  callback assembles or returns named fields that callers read as one record.
+  A large associative array with predefined keys, mixed types or optional fields
+  is a cue to make the contract explicit, even when PHPDoc describes its shape.
+  Give the DTO a role-based name and typed properties. Declare the DTO as the
+  return type when returning the record.
+- Prefer a feature-local typed context when related settings describe an
+  operation's environment and travel together. Look for a long parameter list
+  or a group of arguments forwarded through several calls. Pass the settings
+  as one explicit typed context parameter. Keep the main inputs, unrelated
+  arguments and service dependencies explicit. Laravel's `Context` facade
+  serves ambient execution metadata.
+
 Name classes for their actual responsibility/result. Keep typed objects local to
 their owning feature. Use ViewModels/*ViewModel for prepared template input,
 Snapshots/*Snapshot for captured entity facts, Contexts/*Context for passive
@@ -134,9 +151,100 @@ Classify by producer/consumer role: readonly syntax, caching and serialization d
 not determine that role. Behavior-bearing contexts stay behavior-bearing. Keep
 simple scalars, natural maps/lists, models and collections in their existing types.
 Prefer immutable named typed properties for genuinely structured service results;
-document stream/resource cleanup. Adapt to external arrays only at integration
-boundaries. Use `<ResultType>Factory::make()` for DTO construction; preserve useful
-input constructors such as `make()` and descriptive validating `fromInput()`.
+document stream/resource cleanup. Use the array shape required by a framework or
+public contract. Adapt from a typed internal object at the integration boundary
+when needed. Use `<ResultType>Factory::make()` for DTO construction; preserve
+useful input constructors such as `make()` and descriptive validating `fromInput()`.
+
+### Structured result example
+
+A report preview producer assembles this internal result. The report model
+casts `generated_at` to an immutable date when it has a value.
+
+```php
+return [
+    'title' => $report->title,
+    'sourceUrl' => $report->source_url,
+    'generatedAt' => $report->generated_at,
+    'attachmentPaths' => $attachmentPaths,
+];
+```
+
+Give the preview a type in the report feature's `Results` group. The collection
+of attachment paths keeps its element type.
+
+```php
+namespace App\Main\Reports\Results;
+
+use DateTimeImmutable;
+use Illuminate\Support\Collection;
+
+final readonly class ReportPreview
+{
+    /** @param Collection<int, string> $attachmentPaths */
+    public function __construct(
+        public string $title,
+        public string $sourceUrl,
+        public ?DateTimeImmutable $generatedAt,
+        public Collection $attachmentPaths,
+    ) {}
+}
+```
+
+Declare the return type on the producer and construct the DTO through its
+factory. Callers can read `$reportPreview->sourceUrl`. A JSON resource can map
+that property to the `source_url` key required by its response contract.
+
+```php
+use App\Main\Reports\Models\Report;
+use App\Main\Reports\Results\ReportPreview;
+use App\Main\Reports\Results\ReportPreviewFactory;
+use Illuminate\Support\Collection;
+
+/** @param Collection<int, string> $attachmentPaths */
+function previewReport(Report $report, Collection $attachmentPaths): ReportPreview
+{
+    return ReportPreviewFactory::make(
+        title: $report->title,
+        sourceUrl: $report->source_url,
+        generatedAt: $report->generated_at,
+        attachmentPaths: $attachmentPaths,
+    );
+}
+```
+
+### Operation context example
+
+When rendering passes locale, time zone and output format together, group those
+settings in the report feature's `Contexts/ReportRenderContext`.
+
+```php
+namespace App\Main\Reports\Contexts;
+
+use App\Main\Reports\ReportFormat;
+use DateTimeZone;
+
+final readonly class ReportRenderContext
+{
+    public function __construct(
+        public string $locale,
+        public DateTimeZone $timeZone,
+        public ReportFormat $format,
+    ) {}
+}
+```
+
+The renderer accepts `render(Report $report, ReportRenderContext $reportRenderContext)`.
+The report is the main input, and the renderer declares its service dependencies
+in its constructor.
+
+```php
+use App\Main\Reports\Contexts\ReportRenderContext;
+
+$reportRenderContext = new ReportRenderContext($locale, $timeZone, $format);
+
+$renderedReport = $reportRenderer->render($report, $reportRenderContext);
+```
 
 ## PHP syntax and mechanical style
 

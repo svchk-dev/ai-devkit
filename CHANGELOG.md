@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.7.4 (2026-12-04)
+
+- Recommend DTOs for structured internal records and typed contexts for related
+  operation settings, with PHP examples for both.
+
 ## v0.7.3 (2026-12-03)
 
 - Document when to use PHP traits for shared behavior and how to make their
