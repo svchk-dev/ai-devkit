@@ -43,7 +43,10 @@ separate operations.
    before choosing a version. Keep unrelated staged or worktree changes outside
    the candidate.
 2. Freeze the intended commit and verify its exact public history, exported
-   package files, licensing and provenance. Run `make check` and
+   package files, licensing and provenance. Apply the
+   [project-neutral content rule](../standards/rule-ownership.md#keep-the-public-toolkit-project-neutral)
+   to repository paths and content, outgoing commits, tag messages and release
+   notes. Record findings using neutral descriptions. Run `make check` and
    `make test-consumer` for the candidate and obtain the independent review.
    Refresh actual trusted-client compatibility evidence when the executing
    hooks or client integration change. Record actual results and the commit.

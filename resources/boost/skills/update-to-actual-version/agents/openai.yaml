@@ -1,0 +1,3 @@
+interface:
+  display_name: "Update to actual version"
+  short_description: "Update and publish AI Devkit dependencies"

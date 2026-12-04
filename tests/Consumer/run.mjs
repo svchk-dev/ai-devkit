@@ -245,8 +245,31 @@ function applicationRuntime(consumer) {
 
 function boostDiscovery(consumer) {
     const { directory } = consumer;
-    write(directory, 'boost-probe.php',
-        '<?php\nrequire __DIR__ . \'/vendor/autoload.php\';\n$app = new Illuminate\\Foundation\\Application(__DIR__);\n$app->instance(\'config\', new Illuminate\\Config\\Repository);\n$project = new Laravel\\Roster\\ProjectManager;\n$project->fresh();\n$packages = Laravel\\Boost\\Install\\ThirdPartyPackage::discover($project);\n$package = $packages->get(\'svchk-dev/ai-devkit\');\nif (!$package?->hasGuidelines || !$package->hasSkills) { throw new RuntimeException(\'Direct dependency resources were not discovered.\'); }\n$skills = (new Laravel\\Boost\\Install\\SkillComposer($project))->skills();\nforeach ([\'devkit-commit-message\', \'devkit-review\', \'devkit-change-workflow\', \'openspec-push-changes\'] as $name) {\nif (!$skills->has($name)) { throw new RuntimeException(\'Missing discovered skill: \' . $name); }\n}\necho "Boost direct-dependency discovery passed\\n";\n');
+    write(directory, 'boost-probe.php', String.raw`<?php
+require __DIR__ . '/vendor/autoload.php';
+$app = new Illuminate\Foundation\Application(__DIR__);
+$app->instance('config', new Illuminate\Config\Repository);
+$project = new Laravel\Roster\ProjectManager;
+$project->fresh();
+$packages = Laravel\Boost\Install\ThirdPartyPackage::discover($project);
+$package = $packages->get('svchk-dev/ai-devkit');
+if (!$package?->hasGuidelines || !$package->hasSkills) {
+    throw new RuntimeException('Direct dependency resources were not discovered.');
+}
+$skills = (new Laravel\Boost\Install\SkillComposer($project))->skills();
+foreach ([
+    'devkit-commit-message',
+    'devkit-review',
+    'devkit-change-workflow',
+    'openspec-push-changes',
+    'update-to-actual-version',
+] as $name) {
+    if (!$skills->has($name)) {
+        throw new RuntimeException('Missing discovered skill: ' . $name);
+    }
+}
+echo "Boost direct-dependency discovery passed\n";
+`);
     php(directory, ['boost-probe.php']);
 }
 

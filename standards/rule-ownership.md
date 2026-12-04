@@ -29,6 +29,20 @@ Do not copy the entire shared standard merely to override one detail. A reusable
 rule should be understandable without private product names, namespace assumptions,
 business invariants, credentials or access to any other project.
 
+## Keep the public toolkit project-neutral
+
+Keep the names, package identifiers, namespaces, links and private details of
+actual or planned consumers and companion projects in those projects. Use
+neutral equivalents across the AI Devkit repository, including paths,
+comments, examples, fixtures, specifications, archives, and metadata. Apply
+the same rule to public commit and tag messages and release notes. Preserve
+necessary public dependency references and upstream attribution.
+
+Review paths and content as well as the outgoing history and exported package
+before publication. Keep protected identifiers used during review in local
+context, and describe findings in repository text using neutral locations or
+categories.
+
 ## Change the source, then adopt it
 
 For a shared change, identify the source repository from package metadata or

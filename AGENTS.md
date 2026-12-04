@@ -12,8 +12,12 @@ between planned, implemented and verified behavior when reporting progress.
 - Before recording a rule, follow [rule ownership](standards/rule-ownership.md).
   Shared changes belong here; consumer business rules and explicit exceptions
   remain in the consumer. Keep all examples and metadata project-neutral.
-- Keep generic engineering guidance independent of any adopter's proprietary
-  domain, namespace, deployment environment, credentials or private procedures.
+- Use project-neutral names and details throughout AI Devkit, including paths,
+  source, comments, tests, specs, archives, metadata, public Git text and
+  release notes. Keep the names, package identifiers, namespaces, links and
+  private details of actual or planned consuming and companion projects in
+  their own repositories. Preserve necessary upstream attribution and public
+  dependency references.
 - Preserve upstream authorship and licenses. Keep generated Boost/OpenSpec
   resources owned by their generators rather than manually forking them.
 - Changes to supported behavior require a coherent OpenSpec change before

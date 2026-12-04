@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.8.0 (2026-12-04)
+
+- Add `update-to-actual-version` for Codex and Boost to update to the latest
+  stable AI Devkit release and publish the scoped update under local policy.
+- Apply the project-neutral content rule across the public repository and its
+  release materials.
+
 ## v0.7.4 (2026-12-04)
 
 - Recommend DTOs for structured internal records and typed contexts for related

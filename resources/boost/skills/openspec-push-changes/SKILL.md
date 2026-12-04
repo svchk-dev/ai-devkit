@@ -1,6 +1,6 @@
 ---
 name: openspec-push-changes
-description: Sync, archive and push selected completed OpenSpec work using the current project's verification and release policy. Use for an explicit OpenSpec publication request.
+description: Use for an explicit request to publish completed OpenSpec work or an AI Devkit update delegated by update-to-actual-version. Follow the current project's verification and release policy.
 license: MIT
 metadata:
   author: svchk-dev
@@ -20,6 +20,12 @@ the skill grants no permission. Honor any narrower request, including a
 branch-only push. Follow the project's authorization rules for tags and
 package publication. Deployment requires its own authorization.
 
+When `update-to-actual-version` delegates an explicitly requested dependency
+update with its verified diff or commit and intended remote branch, follow
+[Publish a dependency update](#publish-a-dependency-update) before any
+OpenSpec root or change lookup. That workflow ends with push and reporting.
+It skips OpenSpec setup, selection, specification sync and archiving.
+
 Inspect the branch, upstream, working tree and staged changes. Resolve the
 OpenSpec root and store with the project's installed CLI. Select the named
 change, the change established in the conversation, or the only active change.
@@ -28,6 +34,33 @@ outside that scope. If the change is already archived, verify the existing
 archive and continue with the remaining authorized work. When no change is
 active, skip change-specific steps and verify any intended pending work under
 the project policy. Report a no-op if the requested work is already current.
+
+## Publish a dependency update
+
+1. Inspect the intended remote ref and any tag or package state relevant to
+   the project's release plan before changing a version or retrying a push.
+   Report a verified no-op if all required publication is already complete.
+   On a partial release, resume the remaining authorized steps using the same
+   candidate and version. Compare the handed-off diff with the pre-update
+   worktree and index. The scope covers the dependency, managed metadata and
+   the consumer release changes required and authorized by local policy.
+   Check the content of shared files such as `composer.json`, `composer.lock`
+   and the changelog. A matching path alone does not authorize staging the
+   whole file. Use an isolated candidate when the project's workflow and
+   destination permit it. Preserve the original edits and staged state. If
+   the diff cannot be isolated safely, leave publication pending and report
+   the conflict.
+2. Apply the project's required checks and review to the actual candidate.
+   Follow the project's release procedure in its documented order, applying
+   the next step's gate before each remote action. Reverify when versioning
+   changes the candidate. An unsuccessful required check blocks publication.
+3. Before each branch push, tag push or package publication, verify the exact
+   candidate and compare its outgoing history with the current destination.
+   If the action would include unrelated work or its destination is ambiguous,
+   leave publication pending. For an ordinary branch push, use the verified
+   candidate as the source of the explicit refspec and follow
+   [Push and report](#push-and-report). On an ambiguous result, verify the
+   affected remote ref or package before attempting another action.
 
 ## Sync, verify and archive
 
@@ -59,4 +92,6 @@ through the project's normal non-destructive workflow.
 
 Report the selected change, archive path or pending reason, checks actually
 run, review outcome, pushed commit and any verified release identity. State
-what remains when a dependent stage is blocked.
+what remains when a dependent stage is blocked. For a dependency update,
+report the toolkit version and verified source, consumer version when changed,
+and the verified remote branch and commit.

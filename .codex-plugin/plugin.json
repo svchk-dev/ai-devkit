@@ -1,6 +1,9 @@
 {
   "name": "ai-devkit",
   "description": "Shared guidance and verification for AI Devkit projects",
-  "skills": "./resources/boost/skills/openspec-push-changes",
+  "skills": [
+    "./resources/boost/skills/openspec-push-changes",
+    "./resources/boost/skills/update-to-actual-version"
+  ],
   "hooks": "./adapters/codex/plugin-hooks.json"
 }

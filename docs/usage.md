@@ -86,9 +86,11 @@ required checks and release policy. A request to publish the selected work
 authorizes that push. Mentioning or inspecting the skill preserves read-only
 behavior.
 
-Existing Codex installations with a catalog pinned before this skill was
-bundled need a one-time client update. After installing the selected Composer
-release and syncing the project, replace the old client installation:
+### Refresh the Codex catalog
+
+When a catalog predates a skill you need, install the Composer release that
+includes the skill, run `vendor/bin/devkit.mjs sync`, and replace the old
+client installation:
 
 ```sh
 codex plugin remove ai-devkit@svchk-dev
@@ -100,6 +102,20 @@ Review the updated hooks in Codex and start a new session. The updated client
 plugin supplies the skill to projects that use it.
 
 ## Update or restore a selected version
+
+For a one-command update and push, invoke `$ai-devkit:update-to-actual-version`
+from the consumer in Codex or `update-to-actual-version` through Boost. The
+skill verifies the latest stable AI Devkit release against Composer, updates
+the dependency and refreshes the project's Devkit metadata. It delegates to
+`openspec-push-changes` for the project's checks, any consumer version change
+required by local policy, and publication of the scoped update. It works in
+projects with or without OpenSpec and skips OpenSpec change operations.
+
+If your Codex catalog predates the update skill, follow the
+[one-time client refresh](#refresh-the-codex-catalog). Boost consumers can
+discover the new skill through their existing Boost update workflow.
+
+To update to a version you selected manually, follow these steps.
 
 1. Review the target version's change and select it in require-dev.
 2. Resolve and install it with the project's Composer command.
