@@ -86,6 +86,9 @@ listen call separated by blank lines. Preserve framework callback names.
 
 ## Console interaction
 
+Follow the [architecture guidance for console commands and supporting classes](architecture.md#console-commands-and-supporting-classes)
+when adding a command or its collaborators.
+
 Use Laravel Prompts with explicit function imports for interactive commands.
 Keep business validation in services/models too. Passwords use masked input and
 confirmation, never visible text or command arguments. Reject unsupported secret

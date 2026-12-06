@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.10.1 (2026-12-06)
+
+- Clarify that new console commands and their console-only collaborators belong
+  in `Console/<Feature>/` under the default architecture.
+
 ## v0.10.0 (2026-12-06)
 
 - **Breaking:** Rename `openspec-push-changes` and `update-to-actual-version`
