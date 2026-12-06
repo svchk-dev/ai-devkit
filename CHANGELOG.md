@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.10.0 (2026-12-06)
+
+- **Breaking:** Rename `openspec-push-changes` and `update-to-actual-version`
+  to `devkit-openspec-push-changes` and `devkit-update-to-actual-version` in
+  Codex and Boost. Refresh your skill catalog and update saved invocations.
+- Display both skills with the AI Devkit prefix in the Codex picker.
+
 ## v0.9.0 (2026-12-06)
 
 - Add shared guidance for organizing new and materially changed JavaScript by

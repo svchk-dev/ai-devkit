@@ -151,10 +151,21 @@ managed resources without resetting application data or local policy.
 
 ### Requirement: Explicit update to the latest stable toolkit version
 
-AI Devkit SHALL distribute the `update-to-actual-version` skill through Codex
+AI Devkit SHALL distribute the `devkit-update-to-actual-version` skill through Codex
 and Boost. An explicit invocation in a consumer SHALL resolve the highest
 official stable AI Devkit version, verify that Composer can install that exact
 release and prepare a verified update using the consumer's own tooling.
+
+#### Scenario: Discover the packaged skills
+
+- **WHEN** Codex scans the released plugin or Boost scans the installed Composer package
+- **THEN** both workflows are available under their `devkit-` skill names
+- **AND** each packaged directory matches the name declared by its skill
+
+#### Scenario: Select a packaged skill in Codex
+
+- **WHEN** the Codex skill picker lists the two packaged workflows
+- **THEN** both display names begin with the AI Devkit prefix
 
 #### Scenario: Adopt the latest stable release
 
@@ -175,8 +186,10 @@ release and prepare a verified update using the consumer's own tooling.
 
 ### Requirement: Scoped publication of a toolkit update
 
-An explicit update invocation SHALL pass the verified dependency update to
-`openspec-push-changes` with the update as the entire publication scope.
+AI Devkit SHALL distribute the `devkit-openspec-push-changes` skill through
+Codex and Boost. An explicit update invocation SHALL pass the verified
+dependency update to `devkit-openspec-push-changes` with the update as the
+entire publication scope.
 The publication skill SHALL honor the consumer's verification, versioning and
 authorization rules and publish only work within that scope.
 

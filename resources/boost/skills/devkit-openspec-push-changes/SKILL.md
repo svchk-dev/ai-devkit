@@ -1,6 +1,6 @@
 ---
-name: openspec-push-changes
-description: Use for an explicit request to publish completed OpenSpec work or an AI Devkit update delegated by update-to-actual-version. Follow the current project's verification and release policy.
+name: devkit-openspec-push-changes
+description: Use for an explicit request to publish completed OpenSpec work or an AI Devkit update delegated by devkit-update-to-actual-version. Follow the current project's verification and release policy.
 license: MIT
 metadata:
   author: svchk-dev
@@ -20,7 +20,7 @@ the skill grants no permission. Honor any narrower request, including a
 branch-only push. Follow the project's authorization rules for tags and
 package publication. Deployment requires its own authorization.
 
-When `update-to-actual-version` delegates an explicitly requested dependency
+When `devkit-update-to-actual-version` delegates an explicitly requested dependency
 update with its verified diff or commit and intended remote branch, follow
 [Publish a dependency update](#publish-a-dependency-update) before any
 OpenSpec root or change lookup. That workflow ends with push and reporting.

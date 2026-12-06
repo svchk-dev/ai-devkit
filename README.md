@@ -1,11 +1,11 @@
 # AI Devkit
 
-**A shared engineering framework for AI-assisted Laravel development.**
+**A Laravel development toolkit for OpenAI Codex.**
 
-AI Devkit gives Laravel applications and packages one versioned source of coding
-standards, architecture conventions, agent skills and verification tools. Adopt
-the same engineering practices across projects while keeping each project's
-business rules and explicit exceptions local.
+AI Devkit gives Codex one versioned source of coding standards, architecture
+conventions, agent skills and verification tools for Laravel applications and
+packages. Adopt the same engineering practices across projects while keeping
+each project's business rules and explicit exceptions local.
 
 The Composer package is **svchk-dev/ai-devkit**, installed directly as a
 development dependency. See the [toolkit specification](openspec/specs/development-toolkit/spec.md)

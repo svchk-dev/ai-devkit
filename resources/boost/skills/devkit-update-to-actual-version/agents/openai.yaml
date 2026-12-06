@@ -1,3 +1,3 @@
 interface:
-  display_name: "Update to actual version"
+  display_name: "AI Devkit: Update to Actual Version"
   short_description: "Update and publish AI Devkit dependencies"

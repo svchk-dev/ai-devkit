@@ -79,18 +79,18 @@ complete the trust and verification steps above.
 
 ## Publish OpenSpec changes
 
-Select `ai-devkit:openspec-push-changes` in the Codex skill picker and name the
-change to publish. Consumers using Boost can discover the same package skill as
-`openspec-push-changes`. The skill follows the project's OpenSpec commands,
-required checks and release policy. A request to publish the selected work
-authorizes that push. Mentioning or inspecting the skill preserves read-only
-behavior.
+Select `ai-devkit:devkit-openspec-push-changes` in the Codex skill picker and name
+the change to publish. Consumers using Boost can discover the same package skill
+as `devkit-openspec-push-changes`. The skill follows the project's OpenSpec
+commands, required checks and release policy. A request to publish the selected
+work authorizes that push. Mentioning or inspecting the skill preserves
+read-only behavior.
 
 ### Refresh the Codex catalog
 
-When a catalog predates a skill you need, install the Composer release that
-includes the skill, run `vendor/bin/devkit.mjs sync`, and replace the old
-client installation:
+When a catalog predates a skill or its current name, install the Composer
+release that includes it, run `vendor/bin/devkit.mjs sync`, and replace the
+old client installation:
 
 ```sh
 codex plugin remove ai-devkit@svchk-dev
@@ -101,19 +101,25 @@ vendor/bin/devkit.mjs add-to-codex
 Review the updated hooks in Codex and start a new session. The updated client
 plugin supplies the skill to projects that use it.
 
+### Migrate renamed skills
+
+Earlier releases use `openspec-push-changes` and `update-to-actual-version`.
+For Boost projects, use the [manual version workflow](#update-or-restore-a-selected-version)
+for the first upgrade. A Boost refresh during a Composer update can remove the
+old publication skill while the old update workflow still needs it.
+
+After upgrading, refresh the Codex catalog or rerun your Boost update workflow,
+then update saved invocations to the `devkit-` names.
+
 ## Update or restore a selected version
 
-For a one-command update and push, invoke `$ai-devkit:update-to-actual-version`
-from the consumer in Codex or `update-to-actual-version` through Boost. The
+For a one-command update and push, invoke `$ai-devkit:devkit-update-to-actual-version`
+from the consumer in Codex or `devkit-update-to-actual-version` through Boost. The
 skill verifies the latest stable AI Devkit release against Composer, updates
 the dependency and refreshes the project's Devkit metadata. It delegates to
-`openspec-push-changes` for the project's checks, any consumer version change
-required by local policy, and publication of the scoped update. It works in
-projects with or without OpenSpec and skips OpenSpec change operations.
-
-If your Codex catalog predates the update skill, follow the
-[one-time client refresh](#refresh-the-codex-catalog). Boost consumers can
-discover the new skill through their existing Boost update workflow.
+`devkit-openspec-push-changes` for the project's checks, any consumer version
+change required by local policy, and publication of the scoped update. It works
+in projects with or without OpenSpec and skips OpenSpec change operations.
 
 To update to a version you selected manually, follow these steps.
 

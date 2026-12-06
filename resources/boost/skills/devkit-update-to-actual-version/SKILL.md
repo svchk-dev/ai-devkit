@@ -1,6 +1,6 @@
 ---
-name: update-to-actual-version
-description: Update the current project's AI Devkit development dependency to the latest stable release and publish the scoped update through openspec-push-changes when explicitly requested.
+name: devkit-update-to-actual-version
+description: Update the current project's AI Devkit development dependency to the latest stable release and publish the scoped update through devkit-openspec-push-changes when explicitly requested.
 license: MIT
 metadata:
   author: svchk-dev
@@ -65,8 +65,8 @@ failure and keep the candidate local.
 
 ## Publish the update
 
-Read and follow the bundled `openspec-push-changes` skill from the same plugin
-or package. Explicitly select its dependency-update workflow and pass the
+Read and follow the bundled `devkit-openspec-push-changes` skill from the same
+plugin or package. Explicitly select its dependency-update workflow and pass the
 verified diff or commit, the target toolkit tag and commit, and the intended
 remote branch. This scope skips OpenSpec setup, change selection, sync and
 archiving. Let the publication workflow apply the project's required checks,

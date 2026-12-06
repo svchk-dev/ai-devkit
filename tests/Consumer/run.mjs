@@ -261,8 +261,8 @@ foreach ([
     'devkit-commit-message',
     'devkit-review',
     'devkit-change-workflow',
-    'openspec-push-changes',
-    'update-to-actual-version',
+    'devkit-openspec-push-changes',
+    'devkit-update-to-actual-version',
 ] as $name) {
     if (!$skills->has($name)) {
         throw new RuntimeException('Missing discovered skill: ' . $name);
