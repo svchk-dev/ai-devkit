@@ -4,6 +4,8 @@ Apply these defaults to maintained source, tests, templates and executable
 fixtures. Keep changes focused on the authorized behavior. Preserve explicit
 framework contracts and the consumer's documented local exceptions.
 
+For JavaScript work, also read [JavaScript architecture](javascript.md).
+
 ## Readability and responsibility
 
 Use concrete domain names, explicit dependencies and straightforward control

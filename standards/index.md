@@ -8,6 +8,7 @@ change installed toolkit files to customize a project.
 | --- | --- |
 | Adding, correcting or relocating a rule | [Rule ownership](rule-ownership.md) |
 | Any maintained code, tests or executable fixtures | [Coding standards](coding.md) in full |
+| JavaScript features and components | [JavaScript architecture](javascript.md) |
 | Consumer project architecture | [Architecture default](architecture.md) |
 | Laravel routing, persistence, input, caching or events | [Laravel boundaries](laravel.md) |
 | Selecting or reviewing test coverage | [Testing](testing.md) |

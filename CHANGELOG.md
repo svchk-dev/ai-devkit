@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.9.0 (2026-12-06)
+
+- Add shared guidance for organizing new and materially changed JavaScript by
+  feature, with focused components, explicit state ownership and standalone
+  functions for simple operations.
+
 ## v0.8.0 (2026-12-04)
 
 - Add `update-to-actual-version` for Codex and Boost to update to the latest
