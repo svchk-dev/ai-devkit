@@ -35,7 +35,9 @@ Trust the repository and review the plugin hooks in **Settings → Hooks** in
 Codex desktop or `/hooks` in the CLI. Start a new session after approving them.
 
 After updating the Composer package, run `vendor/bin/devkit.mjs sync`.
-Update the client plugin separately when the release instructions require it.
+If unchanged hooks repeatedly appear as **Modified**, [replace the old Codex
+installation](docs/usage.md#replace-an-older-codex-plugin) with a release that
+packages the plugin separately. Sync leaves the shared client plugin in place.
 See [Enable Codex hooks](docs/usage.md#enable-codex-hooks) for verification and
 manual setup on earlier releases.
 

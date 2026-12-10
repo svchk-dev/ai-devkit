@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.10.2 (2026-12-10)
+
+- Keep Git metadata outside the Codex plugin so unchanged hooks retain approval
+  across launches and equivalent reinstalls. Existing users should
+  [replace the old installation](docs/usage.md#replace-an-older-codex-plugin)
+  and review the repackaged hooks once if prompted.
+
 ## v0.10.1 (2026-12-06)
 
 - Clarify that new console commands and their console-only collaborators belong

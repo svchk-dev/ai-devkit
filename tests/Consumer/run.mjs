@@ -130,6 +130,13 @@ function install(name, { packageProfile = false, alternative = false } = {}) {
     }
 
     composer(directory, ['install', '--prefer-dist']);
+    const plugin = 'plugins/ai-devkit';
+    assert.equal(
+        toolkitIdentity(join(directory, 'vendor/svchk-dev/ai-devkit', plugin)),
+        toolkitIdentity(join(toolkitRoot, plugin)),
+        'Composer archives must preserve the plugin files included in the shared adapter identity.',
+    );
+
     const lock = readFileSync(join(directory, 'composer.lock'), 'utf8');
     composer(directory, ['install', '--prefer-dist']);
     assert.equal(readFileSync(join(directory, 'composer.lock'), 'utf8'), lock);

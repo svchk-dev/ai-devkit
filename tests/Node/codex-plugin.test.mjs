@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ import { toolkitIdentity } from '../../agent-runtime/resources.mjs';
 import { activationStatus } from '../../agent-runtime/compatibility.mjs';
 import { event, fixture } from './support.mjs';
 
-const plugin = fileURLToPath(new URL('../../adapters/codex/plugin.mjs', import.meta.url));
+const distribution = fileURLToPath(new URL('../../plugins/ai-devkit/', import.meta.url));
 const compatibility = fileURLToPath(new URL('../../agent-runtime/compatibility.mjs', import.meta.url));
 const packageName = 'svchk-dev/ai-devkit';
 const reference = 'a'.repeat(40);
@@ -27,6 +27,7 @@ function write(root, path, contents) {
 
 async function project(context, version, userTrust = 'trusted') {
     const root = await fixture(context);
+    cpSync(distribution, join(root, 'tmp/plugin'), { recursive: true });
     const installed = join(root, 'vendor', packageName);
     rmSync(join(root, 'devkit.json'));
     mkdirSync(join(installed, 'agent-runtime'), { recursive: true });
@@ -69,7 +70,10 @@ createInterface({input:process.stdin}).on('line', line=>{
     return { root, installed };
 }
 
-function invoke(root, argumentsList = [plugin]) {
+function invoke(root, argumentsList) {
+    const plugin = join(root, 'tmp/plugin/adapters/codex/plugin.mjs');
+    argumentsList ??= [plugin];
+
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, argumentsList, {
             cwd: root, env: { ...process.env, PATH: join(root, 'tmp/bin') + ':' + process.env.PATH }, stdio: ['pipe', 'pipe', 'pipe'],
@@ -121,6 +125,19 @@ test('a project-layer trust claim and modified toolkit code cannot dispatch', as
     assert.match(rejected.stderr, /selection changed/u);
 
     for (const { root } of [untrusted, stale]) assert.equal(existsSync(join(root, 'tmp/dispatched')), false);
+});
+
+test('the installed plugin refuses a lock that differs from the synchronized selection', async (context) => {
+    const { root } = await project(context, '0.4.1');
+    const lock = JSON.parse(readFileSync(join(root, 'composer.lock'), 'utf8'));
+    lock['packages-dev'][0].dist.shasum = 'b'.repeat(40);
+    write(root, 'composer.lock', lock);
+
+    const result = await invoke(root);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /selection changed/u);
+    assert.equal(existsSync(join(root, 'tmp/dispatched')), false);
 });
 
 test('the shared hook skips projects without the Codex profile before querying client settings', async (context) => {

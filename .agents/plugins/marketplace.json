@@ -8,7 +8,7 @@
       "name": "ai-devkit",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugins/ai-devkit"
       },
       "policy": {
         "installation": "AVAILABLE",

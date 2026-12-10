@@ -2,7 +2,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { containedPath, selectsCodexPlugin } from '../../agent-runtime/adapter.mjs';
-import { relevantEvent } from '../../agent-runtime/dispatcher.mjs';
+import { relevantEvent } from '../../agent-runtime/events.mjs';
 import { readEvent } from '../../agent-runtime/protocol.mjs';
 import { repositoryRoot } from '../../agent-runtime/repository.mjs';
 import { packageReference, toolkitIdentity, toolkitSelection } from '../../agent-runtime/resources.mjs';

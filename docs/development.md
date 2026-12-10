@@ -45,3 +45,21 @@ No workflow is triggered remotely during local preparation.
 The local tooling verification profile requires full, consumers, conventions,
 docs and compatibility receipts. A full local pass does not imply trusted-client
 coverage. Inspect the actual inventory and report unavailable activation honestly.
+
+## Build the Codex plugin
+
+The marketplace installs only `plugins/ai-devkit`. Maintain its
+`.codex-plugin/plugin.json` there. Edit hook code, runtime helpers, notices
+and Boost skills at their original repository paths. Run
+`node tooling/build-codex-plugin.mjs` after changing those inputs and commit
+the refreshed copies alongside the sources. Git catalogs and index exports
+install directly, without running a build.
+
+Keep the input list limited to plugin dependencies. Remove obsolete copies
+when dropping inputs. Run `make test-node` to compare the shipped tree with a
+clean build and exercise the isolated entry point. Checkout metadata, local
+settings and unrelated development files must stay outside the plugin.
+
+Ship the plugin tree in both Git and Composer archives. The project adapter
+records a digest that includes these files. Excluding them from either
+installation would invalidate a shared adapter for the same locked release.

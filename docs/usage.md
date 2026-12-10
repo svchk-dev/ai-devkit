@@ -77,6 +77,45 @@ codex plugin add ai-devkit@svchk-dev
 Add `codex` to `.devkit` profiles, rerun `vendor/bin/devkit.mjs sync`, and
 complete the trust and verification steps above.
 
+### Replace an older Codex plugin
+
+Earlier catalogs installed the repository root. Git bookkeeping inside that
+installation could make all seven hooks appear **Modified** on a later launch.
+Updated catalogs install only the plugin directory. A genuine change to any
+bundled file can still require review.
+
+The plugin is shared across projects. Record the current source, tag or local
+path from `codex plugin marketplace list --json` for rollback. Check that the
+replacement release includes the separate plugin directory. Running sync or
+repeating setup with the old catalog still registered can leave the old plugin
+in use.
+
+Remove the old registration once per client:
+
+```sh
+codex plugin remove ai-devkit@svchk-dev
+codex plugin marketplace remove svchk-dev
+```
+
+Choose the replacement that matches your setup.
+
+- **Composer-selected catalog.** Install a fixed release in the project lock,
+  run `vendor/bin/devkit.mjs sync`, then `vendor/bin/devkit.mjs add-to-codex`.
+  This creates a fresh export from the verified release.
+- **Pinned Git or custom catalog.** Follow [manual setup](#manual-setup) with
+  the new tag or a persistent path to the updated catalog root. Keep existing
+  project opt-ins.
+
+Review the seven commands in **Settings → Hooks** or `/hooks` and approve
+them if prompted. Start a fresh session, check the inventory above, then
+relaunch Codex. With the same plugin contents and saved approvals, all seven
+should remain trusted. If prompts recur, check the selected catalog and any
+duplicate project hooks before approving changes.
+
+To roll back, repeat removal and register the saved tag or local path using
+manual setup. Review the restored hooks. Older layouts can bring back the
+repeated prompts.
+
 ## Publish OpenSpec changes
 
 Select `ai-devkit:devkit-openspec-push-changes` in the Codex skill picker and name
@@ -88,18 +127,9 @@ read-only behavior.
 
 ### Refresh the Codex catalog
 
-When a catalog predates a skill or its current name, install the Composer
-release that includes it, run `vendor/bin/devkit.mjs sync`, and replace the
-old client installation:
-
-```sh
-codex plugin remove ai-devkit@svchk-dev
-codex plugin marketplace remove svchk-dev
-vendor/bin/devkit.mjs add-to-codex
-```
-
-Review the updated hooks in Codex and start a new session. The updated client
-plugin supplies the skill to projects that use it.
+When a catalog predates a skill or its current name, follow
+[Replace an older Codex plugin](#replace-an-older-codex-plugin). The updated
+client plugin supplies the skill to projects that use it.
 
 ### Migrate renamed skills
 
