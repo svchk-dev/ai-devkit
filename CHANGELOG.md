@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.10.3 (2026-12-17)
+
+- `add-to-codex` now warns when the catalog selects the marketplace root
+  and reports when it cannot determine the layout. See how to
+  [check and replace an older plugin](docs/usage.md#replace-an-older-codex-plugin).
+
 ## v0.10.2 (2026-12-10)
 
 - Keep Git metadata outside the Codex plugin so unchanged hooks retain approval

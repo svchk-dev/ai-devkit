@@ -34,10 +34,14 @@ setup it uses the published release selected in `composer.lock`.
 Trust the repository and review the plugin hooks in **Settings → Hooks** in
 Codex desktop or `/hooks` in the CLI. Start a new session after approving them.
 
-After updating the Composer package, run `vendor/bin/devkit.mjs sync`.
-If unchanged hooks repeatedly appear as **Modified**, [replace the old Codex
-installation](docs/usage.md#replace-an-older-codex-plugin) with a release that
-packages the plugin separately. Sync leaves the shared client plugin in place.
+After updating the Composer package, run `vendor/bin/devkit.mjs sync`. Sync
+leaves the shared client plugin in place. Check `next` when running
+`add-to-codex`. A marketplace root warning means the catalog selects the
+whole repository, which can cause repeated **Modified** prompts. v0.10.2
+first shipped a separate plugin directory. If setup cannot determine the
+layout, it still succeeds. If prompts recur, [check the source and replace
+an older installation](docs/usage.md#replace-an-older-codex-plugin).
+
 See [Enable Codex hooks](docs/usage.md#enable-codex-hooks) for verification and
 manual setup on earlier releases.
 

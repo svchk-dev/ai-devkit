@@ -79,42 +79,71 @@ complete the trust and verification steps above.
 
 ### Replace an older Codex plugin
 
-Earlier catalogs installed the repository root. Git bookkeeping inside that
-installation could make all seven hooks appear **Modified** on a later launch.
-Updated catalogs install only the plugin directory. A genuine change to any
-bundled file can still require review.
+`add-to-codex` checks the selected catalog on both installation and reuse.
+A marketplace root warning in `next` means that the catalog supplies its
+entire root as the plugin. Changes to Git metadata in that copy can make
+all seven hooks appear **Modified** again. v0.10.2 was the first release
+to supply only `plugins/ai-devkit`. If setup cannot determine the layout,
+it still succeeds. Check the source manually if prompts recur.
 
-The plugin is shared across projects. Record the current source, tag or local
-path from `codex plugin marketplace list --json` for rollback. Check that the
-replacement release includes the separate plugin directory. Running sync or
-repeating setup with the old catalog still registered can leave the old plugin
-in use.
+The plugin is shared across projects. Neither sync nor repeating setup
+replaces a registered catalog. Before changing it, save the current
+selection for rollback using both inventories.
 
-Remove the old registration once per client:
+```sh
+codex plugin marketplace list --json
+codex plugin list --marketplace svchk-dev --json
+```
+
+Compare the `svchk-dev` marketplace `root` with the installed, enabled
+`ai-devkit@svchk-dev` entry's local `source.path`. Resolve links before
+comparing. Equal paths indicate a root installation. The dedicated source
+is `plugins/ai-devkit` under that root. If the paths are missing or point
+elsewhere, inspect the catalog with its owner before replacing it.
+The plugin version can read `local` for either layout.
+
+Save the Git URL and ref or the persistent local export path. If the
+marketplace listing omits the Git ref, look up `ref` under
+`[marketplaces.svchk-dev]` in the active Codex profile's `config.toml`
+(`$CODEX_HOME`, normally `~/.codex`). The project's Composer lock can
+select a different version. Keep the original export available for rollback.
+
+For a Git pin such as `v0.10.0`, run this replacement once per client.
 
 ```sh
 codex plugin remove ai-devkit@svchk-dev
 codex plugin marketplace remove svchk-dev
+codex plugin marketplace add svchk-dev/ai-devkit --ref v0.10.2
+codex plugin add ai-devkit@svchk-dev --json
 ```
 
-Choose the replacement that matches your setup.
+For a local export, use just the two removal commands above. Then run
+`codex plugin marketplace add "$NEW_EXPORT"` with the path to the corrected
+catalog root and `codex plugin add ai-devkit@svchk-dev --json`. Alternatively,
+after removal, run `vendor/bin/devkit.mjs sync` and
+`vendor/bin/devkit.mjs add-to-codex` in a project locked to a release with
+the dedicated directory. This creates a verified export. Keep existing
+project opt-ins.
 
-- **Composer-selected catalog.** Install a fixed release in the project lock,
-  run `vendor/bin/devkit.mjs sync`, then `vendor/bin/devkit.mjs add-to-codex`.
-  This creates a fresh export from the verified release.
-- **Pinned Git or custom catalog.** Follow [manual setup](#manual-setup) with
-  the new tag or a persistent path to the updated catalog root. Keep existing
-  project opt-ins.
+Repeat both inventories and confirm the dedicated source. Compare the
+installed files at `installedPath` from `plugin add --json` or the plugin
+location shown in the hook details with that source. A refreshed catalog
+can still have a stale cached copy. The installation should contain the
+plugin files only, without the checkout's `.git` directory.
 
-Review the seven commands in **Settings → Hooks** or `/hooks` and approve
-them if prompted. Start a fresh session, check the inventory above, then
-relaunch Codex. With the same plugin contents and saved approvals, all seven
-should remain trusted. If prompts recur, check the selected catalog and any
-duplicate project hooks before approving changes.
+Review all seven commands in **Settings → Hooks** or `/hooks` and approve
+them if appropriate. Start a fresh session. Fully quit and relaunch Codex
+twice, checking the hook sources and trust states after each launch. With
+unchanged contents and saved approvals all seven should stay trusted. If
+prompts recur, compare the hashes in the [activation inventory](#enable-codex-hooks)
+and check for duplicate user or project hooks before approving anything
+again. [Codex hook review](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+applies to the current hash. A real change can require fresh approval.
 
-To roll back, repeat removal and register the saved tag or local path using
-manual setup. Review the restored hooks. Older layouts can bring back the
-repeated prompts.
+To roll back, repeat the two removal commands, add the saved Git source with
+its original `--ref` or run `codex plugin marketplace add "$OLD_EXPORT"`
+with the saved path, then run `codex plugin add ai-devkit@svchk-dev --json`.
+Review the restored hooks. Older layouts can bring back the repeated prompts.
 
 ## Publish OpenSpec changes
 

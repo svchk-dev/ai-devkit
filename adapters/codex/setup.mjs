@@ -1,5 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import {
+    accessSync, constants, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
+    realpathSync, rmSync, statSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { adapterName, containedPath } from '../../agent-runtime/adapter.mjs';
@@ -9,6 +12,7 @@ const packageName = 'svchk-dev/ai-devkit';
 const repository = 'https://github.com/svchk-dev/ai-devkit.git';
 const marketplace = 'svchk-dev';
 const pluginId = 'ai-devkit@svchk-dev';
+const replacementGuide = 'https://github.com/svchk-dev/ai-devkit/blob/main/docs/usage.md#replace-an-older-codex-plugin';
 
 function verifyProject(root) {
     if (adapterName(root) !== '.devkit') {
@@ -80,9 +84,9 @@ function clientLocations(root) {
     return { temporaryDirectory, clientDirectory, catalogDirectory };
 }
 
-function run(command, args, cwd, env) {
+function run(command, args, cwd, env, timeout = 120_000) {
     try {
-        return execFileSync(command, args, { cwd, env, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+        return execFileSync(command, args, { cwd, env, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
         if (error.code === 'ENOENT') throw new Error('Install ' + command + ' and make it available on PATH.');
 
@@ -122,7 +126,69 @@ function installCatalog(locked, cwd, catalogDirectory, codex) {
         throw error;
     }
 
-    codex('plugin', 'marketplace', 'add', catalog);
+    codex(['plugin', 'marketplace', 'add', catalog]);
+}
+
+function localDirectory(path) {
+    if (typeof path !== 'string' || !isAbsolute(path) || !statSync(path).isDirectory()) return null;
+
+    accessSync(path, constants.R_OK | constants.X_OK);
+
+    return realpathSync.native(path);
+}
+
+function matchesCatalog(plugin, catalog, root) {
+    if (plugin.name !== undefined && plugin.name !== 'ai-devkit') return false;
+    if (plugin.marketplaceName !== undefined && plugin.marketplaceName !== catalog.name) return false;
+
+    const selected = plugin.marketplaceSource;
+    const registered = catalog.marketplaceSource;
+
+    if (selected === undefined && registered === undefined) return true;
+    if (!selected || !registered || selected.sourceType !== registered.sourceType) return false;
+
+    if (selected.sourceType === 'local') {
+        return localDirectory(selected.source) === root && localDirectory(registered.source) === root;
+    }
+
+    return selected.sourceType === 'git' && typeof selected.source === 'string'
+        && selected.source.trim() !== '' && selected.source === registered.source;
+}
+
+function pluginLayout(plugins, catalogs) {
+    const matches = catalogs.filter((catalog) => catalog.name === marketplace);
+
+    if (plugins.length !== 1 || matches.length !== 1) return 'unknown';
+
+    const [plugin] = plugins;
+    const [catalog] = matches;
+
+    if (plugin.source?.source !== 'local') return 'unknown';
+
+    const source = localDirectory(plugin.source.path);
+    const root = localDirectory(catalog.root);
+
+    if (!source || !root || !matchesCatalog(plugin, catalog, root)) return 'unknown';
+    if (source === root) return 'root';
+
+    return source === localDirectory(join(root, 'plugins/ai-devkit')) ? 'dedicated' : 'unknown';
+}
+
+function setupGuidance(layout) {
+    const review = 'Trust the project and review the plugin hooks in Codex, then start a new session.';
+
+    if (layout === 'root') {
+        return 'The catalog selects the marketplace root as the plugin source. This can cause repeated Modified prompts. '
+            + 'v0.10.2 was the first release with a separate plugin directory. See ' + replacementGuide + ' for replacement steps. '
+            + review;
+    }
+
+    if (layout === 'unknown') {
+        return 'Could not determine the plugin layout. If Modified prompts recur, check the source manually using '
+            + replacementGuide + '. ' + review;
+    }
+
+    return review;
 }
 
 export function addToCodex(root) {
@@ -136,24 +202,37 @@ export function addToCodex(root) {
     }
 
     const directory = mkdtempSync(join(temporaryDirectory, 'ai-devkit-codex-'));
-    const codex = (...args) => JSON.parse(run('codex', [...args, '--json'], directory, clientEnvironment));
-    const pluginEnabled = () => codex('plugin', 'list', '--marketplace', marketplace)
-        .installed.some((plugin) => plugin.pluginId === pluginId && plugin.installed && plugin.enabled);
+    const codex = (args, timeout) => JSON.parse(run('codex', [...args, '--json'], directory, clientEnvironment, timeout));
+    const enabledPlugins = () => codex(['plugin', 'list', '--marketplace', marketplace])
+        .installed.filter((plugin) => plugin.pluginId === pluginId && plugin.installed === true && plugin.enabled === true);
+    const listCatalogs = (timeout) => codex(['plugin', 'marketplace', 'list'], timeout).marketplaces;
     let installed = false;
+    let layout;
 
     try {
-        if (!pluginEnabled()) {
-            const catalogs = codex('plugin', 'marketplace', 'list').marketplaces;
+        let plugins = enabledPlugins();
+        let catalogs;
+
+        if (!plugins.length) {
+            catalogs = listCatalogs();
 
             if (!catalogs.some((catalog) => catalog.name === marketplace)) {
                 installCatalog(locked, directory, catalogDirectory, codex);
+                catalogs = undefined;
             }
 
-            codex('plugin', 'add', pluginId);
+            codex(['plugin', 'add', pluginId]);
+            plugins = enabledPlugins();
 
-            if (!pluginEnabled()) throw new Error('Enable ' + pluginId + ' in Codex, then rerun add-to-codex.');
+            if (!plugins.length) throw new Error('Enable ' + pluginId + ' in Codex, then rerun add-to-codex.');
 
             installed = true;
+        }
+
+        try {
+            layout = pluginLayout(plugins, catalogs ?? listCatalogs(5_000));
+        } catch {
+            layout = 'unknown';
         }
     } finally {
         rmSync(directory, { recursive: true, force: true });
@@ -167,6 +246,6 @@ export function addToCodex(root) {
         plugin: pluginId,
         pluginStatus: installed ? 'installed' : 'reused',
         projectUpdated: changed,
-        next: 'Trust the project and review the plugin hooks in Codex, then start a new session.',
+        next: setupGuidance(layout),
     };
 }
