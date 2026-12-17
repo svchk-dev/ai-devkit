@@ -80,17 +80,17 @@ function install(name, { packageProfile = false, alternative = false } = {}) {
     const requirements = { php: '^8.5' };
     const dev = {
         'svchk-dev/ai-devkit': '0.1.0',
-        'laravel/pint': '1.32.1',
+        'laravel/pint': '1.33.0',
         'deptrac/deptrac': '4.7.2',
         'laravel/boost': '2.10.3',
     };
 
     if (packageProfile) {
-        requirements['illuminate/support'] = '13.44.1';
-        dev['laravel/framework'] = '13.44.1';
+        requirements['illuminate/support'] = '13.48.0';
+        dev['laravel/framework'] = '13.48.0';
         dev['orchestra/testbench'] = '11.3.0';
         dev['phpunit/phpunit'] = '13.4.4';
-    } else requirements['laravel/framework'] = '13.44.1';
+    } else requirements['laravel/framework'] = '13.48.0';
 
     write(directory, 'composer.json', {
         name: 'example/' + name, license: 'MIT', type: packageProfile ? 'library' : 'project',
