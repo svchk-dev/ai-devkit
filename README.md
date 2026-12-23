@@ -120,9 +120,19 @@ app/                         # A package can use src/ or another declared root
 │       └── OrderService.php
 ├── Admin/Orders/
 ├── Web/Orders/
+│   ├── Controllers/          # Document actions
+│   │   └── Rest/             # Same-origin frontend actions
+│   ├── Requests/Rest/
+│   └── Responses/Rest/
 ├── Console/Orders/
-└── Api/Orders/               # Only when an API is actually implemented
+└── Api/V1/Orders/            # Independently versioned integration
 ```
+
+Choose the [HTTP layout](standards/architecture.md#http-clients-and-features)
+by client. An integration uses `/api/v1/`, the site's own browser client uses
+`/rest-api/`, and document navigation stays in Web. See the
+[Laravel examples](standards/laravel.md#integration-and-frontend-routes)
+for named routes, typed actions and access checks.
 
 Main depends only on Main within the project. Each delivery area depends on itself
 and Main; explicitly declared composition roots wire areas together. Add another

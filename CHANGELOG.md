@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.11.0 (2026-12-23)
+
+- Add Laravel guidance for [versioned integrations and same-origin frontend REST](standards/laravel.md#integration-and-frontend-routes),
+  with separate document actions, typed requests and responses, access checks
+  and HTTP review scenarios. Installation and sync leave consumer routes and
+  local architecture overrides intact.
+
 ## v0.10.3 (2026-12-17)
 
 - `add-to-codex` now warns when the catalog selects the marketplace root

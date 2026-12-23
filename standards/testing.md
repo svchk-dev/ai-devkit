@@ -14,6 +14,12 @@ inside tests. Separate preparation, operation and assertions with blank lines;
 independent scenarios get independent visual blocks. Assertions should identify a
 concrete observable result and high-value rejected-state effects.
 
+For versioned integrations and same-origin frontend operations, run the
+[HTTP review scenarios](laravel.md#http-review-scenarios) in the application
+or package host. Exercise the HTTP boundary with the relevant middleware
+enabled. Check that the test environment actually enforces CSRF protection
+when testing rejection.
+
 Use real isolated storage for integration behavior. Resolve and validate actual
 database, role, server, schema, filesystem and queue targets before mutation or
 cleanup. Never substitute a different database engine silently. Cleanup owns

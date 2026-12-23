@@ -94,6 +94,41 @@ test('profile prerequisites and explicit architecture overrides are checked', ()
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('sync exposes both HTTP guides without scaffolding or replacing local architecture', () => {
+    const architecture = { mode: 'custom', rules: 'layout.md', command: ['make', 'architecture'] };
+    const root = fixture({ sourceRoots: ['lib'], architecture });
+    const localRules = 'Keep controllers in the existing feature directories.\n';
+
+    try {
+        writeFileSync(join(root, architecture.rules), localRules);
+
+        synchronize(root);
+
+        const standards = join(root, '.devkit/standards');
+        const index = readFileSync(join(standards, 'index.md'), 'utf8');
+        const layout = readFileSync(join(standards, 'architecture.md'), 'utf8');
+        const routes = readFileSync(join(standards, 'laravel.md'), 'utf8');
+
+        assert.match(index, /\(architecture\.md#http-clients-and-features\)/u);
+        assert.match(layout, /^## HTTP clients and features$/mu);
+        assert.ok(layout.includes('Api/V1/Catalog/Controllers/ProductController.php'));
+        assert.ok(layout.includes('Web/Catalog/Controllers/Rest/RestProductListController.php'));
+
+        assert.match(index, /\(laravel\.md#integration-and-frontend-routes\)/u);
+        assert.match(routes, /^## Integration and frontend routes$/mu);
+        assert.ok(routes.includes('GET /api/v1/products/{product}'));
+        assert.ok(routes.includes('GET /rest-api/products'));
+
+        assert.deepEqual(readAdapter(root).architecture, architecture);
+        assert.equal(readFileSync(join(root, architecture.rules), 'utf8'), localRules);
+        for (const directory of ['app', 'lib', 'routes']) {
+            assert.equal(existsSync(join(root, directory)), false, directory);
+        }
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
 test('failed resource relocation restores the previous usable managed set', () => {
     const root = fixture();
 

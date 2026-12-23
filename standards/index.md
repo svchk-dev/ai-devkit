@@ -10,6 +10,7 @@ change installed toolkit files to customize a project.
 | Any maintained code, tests or executable fixtures | [Coding standards](coding.md) in full |
 | JavaScript features and components | [JavaScript architecture](javascript.md) |
 | Consumer project architecture | [Architecture default](architecture.md) |
+| Versioned integrations, same-origin frontend REST and documents | [Client and feature layout](architecture.md#http-clients-and-features) and [Laravel routes and contracts](laravel.md#integration-and-frontend-routes) |
 | Laravel routing, persistence, input, caching or events | [Laravel boundaries](laravel.md) |
 | Selecting or reviewing test coverage | [Testing](testing.md) |
 | Filament administration | [Optional Filament profile](filament.md) |

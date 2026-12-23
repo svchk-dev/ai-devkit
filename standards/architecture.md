@@ -10,7 +10,7 @@ Main/<Feature>/          Shared business rules, persistence and neutral contract
 Admin/<Feature>/         Administrative delivery
 Web/<Feature>/           Public web delivery
 Console/<Feature>/       Console delivery
-Api/<Feature>/           API delivery when implemented
+Api/V<major>/<Feature>/  Independently versioned integration delivery
 <AdditionalArea>/<Feature>/  Another actual delivery boundary when needed
 ```
 
@@ -34,6 +34,55 @@ architecture, explicitly record the layout/dependency policy in local rules and
 reference it from the adapter's architecture override with its check command.
 This replaces architecture defaults, not unrelated engineering standards. Keep
 product-specific feature restrictions in the consumer's own architecture checks.
+
+## HTTP clients and features
+
+Choose by who deploys the client and when its contract can change. An
+independent integration uses `/api/v{major}/`. Match the lowercase URL major
+to the directory and namespace, for example `/api/v1/` to `Api/V1/` and
+`Api\V1`. Keep common registration and authentication outside the majors.
+Create only the versions and features in use.
+
+The site's own same-origin browser client uses unversioned `/rest-api/`.
+Keep its operations in `Web/<Feature>/Controllers/Rest`, with matching
+`Requests/Rest` and `Responses/Rest` in that feature. Prefix all three
+class names with `Rest`. Keep HTML navigation in ordinary Web controllers.
+Both API families can return JSON. Give each its own action and contract
+instead of switching clients inside a controller.
+
+For example, these files serve the [three catalog routes](laravel.md#integration-and-frontend-routes)
+under the consumer's configured PSR-4 source root.
+
+```text
+Api/ApiServiceProvider.php
+Api/Access/Middleware/AuthenticateClient.php
+Api/Access/VerifiedClient.php
+Api/V1/Catalog/Controllers/ProductController.php
+Api/V1/Catalog/Requests/ProductRequest.php
+Api/V1/Catalog/Responses/ProductResponse.php
+Web/Catalog/Controllers/CatalogController.php
+Web/Catalog/Controllers/Rest/RestProductListController.php
+Web/Catalog/Requests/Rest/RestProductListRequest.php
+Web/Catalog/Responses/Rest/RestProductListResponse.php
+Main/Catalog/Models/Product.php
+Main/Catalog/ProductService.php
+```
+
+| Route name | Application (`App` in `app/`) | Package (`Example\Library` in `src/`) |
+| --- | --- | --- |
+| `api.v1.products.show` | `App\Api\V1\Catalog\Controllers\ProductController` | `Example\Library\Api\V1\Catalog\Controllers\ProductController` |
+| `rest.products.index` | `App\Web\Catalog\Controllers\Rest\RestProductListController` | `Example\Library\Web\Catalog\Controllers\Rest\RestProductListController` |
+| `products.index` | `App\Web\Catalog\Controllers\CatalogController@index` | `Example\Library\Web\Catalog\Controllers\CatalogController@index` |
+
+Both areas can call `Main\Catalog\ProductService` directly. Keep publication,
+ownership and other business checks there, including on cache hits. Main
+accepts domain inputs and has no dependency on either HTTP contract. Web and
+Api never import each other's transport types. Converting a result to a
+response needs no event.
+
+Apply the project's actual roots, namespace and documented architecture
+override. Installation and sync deliver guidance only. They leave existing
+classes, routes and public contracts in place.
 
 ## Console commands and supporting classes
 
