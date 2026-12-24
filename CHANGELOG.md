@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Remove Deptrac, Larastan, Boost and Testbench from the source checkout's
+  development dependencies. Consumer profiles and requirements stay unchanged.
+
 ## v0.11.1 (2026-12-24)
 
 - Skip the full suite by default for simple class and method renames that

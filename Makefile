@@ -28,6 +28,7 @@ test-consumer:
 	node tests/Consumer/run.mjs
 
 check:
+	node bin/devkit.mjs doctor
 	$(MAKE) format-check
 	$(MAKE) analyse
 	$(MAKE) test

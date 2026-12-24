@@ -2,8 +2,9 @@
 
 Use Node 26.11.1, npm 12.2.0, GNU Make and Docker. The standalone image pins PHP
 8.5.11 and Composer 2.10.3. Run `make setup` to build it and install both locked
-dependency sets. `make check` runs formatting, type analysis, PHP tests, Node
-tests and documentation/OpenSpec checks. `make check-docs` needs only Node/npm.
+dependency sets. `make check` runs `node bin/devkit.mjs doctor` before formatting,
+type analysis, PHP tests, Node tests and documentation/OpenSpec checks.
+`make check-docs` needs only Node/npm.
 
 Use `make composer ARGS='validate --strict'` for Composer commands. Set
 `DEVKIT_PHP_IMAGE` explicitly only when rehearsing against another prepared image;
@@ -20,6 +21,12 @@ The initial verified platform targets PHP 8.5 and Laravel 13. Do not infer a wid
 support matrix from dependency version constraints. Hosted checks and publication
 remain pending until they actually run. Keep work local without explicit push or
 publication instructions.
+
+The checkout uses Pint for formatting and PHPUnit for tests against real
+Laravel classes and traits. Its adapter declares `src` and a custom architecture
+command directly. Only the independent package fixture selects `laravel-package`
+and needs Testbench. Consumer fixtures install Boost and Deptrac themselves.
+The checkout runs PHPStan without Larastan.
 
 The independent development graph selects Laravel 13.44.1 and PHPUnit 13.4.4.
 The first attempted older pins were rejected by Composer advisories. The
