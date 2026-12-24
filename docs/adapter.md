@@ -93,3 +93,33 @@ environment.inputs supplies ignored local configuration that must be observed.
 An explicit environment.checks list can scope those inputs to selected checks,
 for example keeping docs checks usable with Node alone while binding PHP and
 consumer checks to the PHP toolchain. The list must name declared check ids.
+
+## Verification profile for simple renames
+
+When local policy permits [simple class and method renames](../standards/testing.md#simple-class-and-method-renames)
+without a full test run, use an existing code profile that fits the rule or
+add one during an authorized adapter update. For example, if `checks` already
+declares `conventions` and `format` as read-only PHP checks, merge this entry
+into `verificationProfiles` in `.devkit` and document when it applies locally.
+
+```json
+{
+  "rename": ["conventions", "format"]
+}
+```
+
+Keep the ordinary profiles and their checks. An explicit `verificationProfiles`
+map replaces the defaults, so include the profiles the project relies on.
+Sync does not add the example automatically.
+
+Use `start --profile rename` when registering the task. Check the diff and
+references, run both declared checks and obtain independent review of the
+final edits and current results. Report any focused test selection, risk
+and outcome separately. If logic changes or the reviewer cannot confirm that
+contracts and behavior are preserved, use `scope` with the ordinary code
+profile and all owned paths. Rerun the required checks and obtain a new review.
+
+If local policy requires the full suite and the user rules it out, do not
+start it. Report the checks performed and leave the required run outstanding.
+Keep the adapter intact and never select `docs` for code. A later authorized
+release still requires all checks specified by the project's release policy.

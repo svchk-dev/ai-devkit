@@ -33,6 +33,34 @@ checking business reactions. Test commit/rollback timing and observable effects,
 not only dispatch assertions. No fake should hide a required reaction.
 
 Use focused checks while iterating and the complete required project gates once
-inputs settle. Reuse current successful receipts only when their relevant inputs
-are unchanged. Structural docs/spec checks do not prove runtime or browser output.
+inputs settle. For simple renames, select checks as described below. Reuse current
+successful receipts only when their relevant inputs are unchanged. Structural
+docs/spec checks do not prove runtime or browser output.
 Report actual commands, failures, unavailable checks and evidence limitations.
+
+## Simple class and method renames
+
+When project policy allows, skip the full suite and run no tests by default
+if the task changes only class or method names and their references. Compare
+the diff with the working tree at task start. Isolate earlier edits even in
+the same file and preserve both those edits and their verification obligations.
+
+- For a class, check the matching file and autoload location, imports, type
+  hints, inheritance and registrations.
+- For a method, check its declaration, overrides, direct callers and callbacks
+  registered by name. Verify that inputs, outputs, visibility and side effects
+  stay the same.
+
+Search for both old and new names, including string references. Confirm that
+callers still reach the same implementation and that supported contracts,
+including stored names and names used by external callers, remain intact.
+
+Only a concrete critical risk warrants a focused test. For example, if the
+references cannot show whether the framework invokes a renamed authorization
+callback, run only the tests for that authorization path. Report the risk,
+exact selection, actual results and any remaining uncertainty. Report a missing
+or failing test. Never widen an empty filter to the whole suite.
+
+Use ordinary code verification if the task changes logic (such as a condition
+or return value), breaks a supported contract or leaves behavior uncertain.
+Explicit project checks, CI and release requirements still apply.

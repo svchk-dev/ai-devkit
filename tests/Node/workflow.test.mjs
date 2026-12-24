@@ -73,6 +73,103 @@ async function checkedRuntimeTask(context) {
     return root;
 }
 
+async function reviewedRename(context) {
+    const path = 'app/VolumePricing.php';
+    const source = `<?php
+
+final class VolumePricing
+{
+    public function unitPrice(int $quantity): int
+    {
+        return $this->qualifies($quantity) ? 90 : 100;
+    }
+
+    private function qualifies(int $quantity): bool
+    {
+        return $quantity >= 10;
+    }
+}
+`;
+    const root = await fixture(context, {
+        [path]: source,
+        'devkit.json': JSON.stringify({
+            schemaVersion: 1,
+            checks: {
+                conventions: ['node', '-e', 'console.log(JSON.stringify({ diagnostics: [], errors: [] }))'],
+                format: ['git', 'diff', '--check'],
+                full: ['node', '-e', "require('node:fs').appendFileSync('tmp/full-runs', 'x')"],
+            },
+            verificationProfiles: {
+                rename: ['conventions', 'format'],
+                php: ['conventions', 'format', 'full'],
+            },
+        }),
+    });
+
+    await startTask(root, { profile: 'rename', paths: [path] });
+    writeFileSync(join(root, path), source.replaceAll('qualifies(', 'qualifiesForDiscount('));
+    await handleEvent(event(root, 'PostToolUse', { tool_name: 'apply_patch' }));
+
+    await runCheck(root, 'session-a', 'conventions');
+    await assert.rejects(prepareReview(root, 'session-a'), /Current checks required before review: format/u);
+    const request = await reviewedTask(root, { check: 'format' });
+
+    return { root, path, request };
+}
+
+test('completes a reviewed method rename without running or crediting the full suite', async (context) => {
+    const { root, request } = await reviewedRename(context);
+    const state = readState(root, 'session-a');
+    const task = activeTask(state);
+    const receipts = await currentReceipts(root, state, task);
+
+    assert.deepEqual(request.checkReceiptIds, [receipts.conventions.id, receipts.format.id]);
+    assert.equal(await reviewIsCurrent(root, task), true);
+
+    await requestCheckpoint(root, 'session-a', 'complete');
+    assert.deepEqual(await handleEvent(event(root, 'Stop')), {});
+
+    const completed = readState(root, 'session-a');
+    assert.equal(completed.activeTask, null);
+    assert.equal(completed.tasks[task.id].receipts.full, undefined);
+    assert.equal(existsSync(join(root, 'tmp/full-runs')), false);
+});
+
+test('requires ordinary checks and a fresh review when a method rename changes logic', async (context) => {
+    const { root, path } = await reviewedRename(context);
+    const file = join(root, path);
+    const renamed = readFileSync(file, 'utf8');
+
+    writeFileSync(file, renamed.replace('>= 10', '> 10'));
+    await handleEvent(event(root, 'PostToolUse', { tool_name: 'apply_patch' }));
+    assert.equal(await reviewIsCurrent(root, activeTask(readState(root, 'session-a'))), false);
+
+    const expanded = await amendScope(root, 'session-a', { profile: 'php', paths: [path] });
+    assert.deepEqual(expanded.receipts, {});
+    assert.equal(expanded.review, null);
+
+    for (const check of ['conventions', 'format']) {
+        assert.equal((await runCheck(root, 'session-a', check)).outcome, 'passed');
+    }
+
+    await assert.rejects(prepareReview(root, 'session-a'), /Current checks required before review: full/u);
+    await requestCheckpoint(root, 'session-a', 'complete');
+    const missingFull = await handleEvent(event(root, 'Stop'));
+
+    assert.equal(missingFull.decision, 'block');
+    assert.match(missingFull.reason, /check --check full/u);
+    assert.equal(existsSync(join(root, 'tmp/full-runs')), false);
+
+    assert.equal((await runCheck(root, 'session-a', 'full')).outcome, 'passed');
+    await requestCheckpoint(root, 'session-a', 'complete');
+    const missingReview = await handleEvent(event(root, 'Stop'));
+
+    assert.equal(readFileSync(join(root, 'tmp/full-runs'), 'utf8'), 'x');
+    assert.equal(missingReview.decision, 'block');
+    assert.match(missingReview.reason, /independent project review/u);
+    assert.doesNotMatch(missingReview.reason, /check --check/u);
+});
+
 test('completes a command-local release selection without repeating the full check', async (context) => {
     const names = ['DEVKIT_RELEASE_BASELINE', 'DEVKIT_RELEASE_CANDIDATE'];
     const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));

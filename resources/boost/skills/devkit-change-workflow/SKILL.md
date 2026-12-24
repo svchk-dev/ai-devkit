@@ -17,6 +17,18 @@ Keep contracts, implementation and documentation coherent. Run declared checks,
 record actual stable results, obtain required separate review and correct
 confirmed findings before completion. Report unavailable steps explicitly.
 
+For class or method renames, apply **Simple class and method renames** in
+`vendor/svchk-dev/ai-devkit/standards/testing.md`. Capture the starting diff
+so the reviewer can isolate earlier edits in shared files. When policy allows,
+register a code profile without the full suite. Check the diff and references
+and run no tests by default. For a critical risk, give the reviewer the risk,
+exact focused test selection and actual outcome.
+
+If the task changes logic or you cannot confirm that behavior and contracts
+are preserved, use `scope` to select the ordinary code profile and renew its
+checks and review. If the user excludes a required full run, leave it pending,
+report what ran and keep the project settings and code requirements intact.
+
 Sync/archive only completed work with evidence when requested. Committing,
 preparing a version or finishing checks never grants push/publication permission.
 An explicit push request follows this consumer's release policy, not another

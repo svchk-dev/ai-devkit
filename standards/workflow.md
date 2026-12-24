@@ -16,6 +16,19 @@ checks as passing. Installed toolkit code/resources and adapter policy are input
 including development-linked content. Avoid repeated expensive validation after
 each edit; edit-time hooks provide lightweight guidance and scope bookkeeping.
 
+For [simple class and method renames](testing.md#simple-class-and-method-renames),
+select a declared code profile without the full suite at registration when
+local policy allows. Run its required checks and report any focused tests
+separately. Have the independent reviewer confirm eligibility against the final
+task diff and applicable contracts. If the scope grows or preservation of
+behavior is uncertain, switch to the ordinary code profile with `scope`,
+refresh its checks and obtain a current review.
+
+If all applicable code profiles require the full suite and the user excludes
+it, leave the task incomplete. Report the outstanding requirement and actual
+checks without starting the suite, changing settings or using a documentation
+profile. Task completion never waives separate release checks.
+
 Before successful repository-changing completion obtain a separate independent
 review of final actual changes and required checks. Supply objective, baseline,
 owned changes, pre-existing edits and actual results. Reviewer findings identify

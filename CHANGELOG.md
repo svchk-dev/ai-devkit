@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.11.1 (2026-12-24)
+
+- Skip the full suite by default for simple class and method renames that
+  preserve behavior and supported contracts. Where local rules allow, use an
+  existing code profile or [add a rename profile](docs/adapter.md#verification-profile-for-simple-renames).
+  Existing settings, independent review and release checks still apply.
+
 ## v0.11.0 (2026-12-23)
 
 - Add Laravel guidance for [versioned integrations and same-origin frontend REST](standards/laravel.md#integration-and-frontend-routes),
