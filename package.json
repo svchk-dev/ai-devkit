@@ -2,10 +2,10 @@
   "name": "ai-devkit-tools",
   "private": true,
   "type": "module",
-  "packageManager": "npm@12.2.0",
+  "packageManager": "npm@12.2.3",
   "engines": {
-    "node": ">=26.11.1 <27",
-    "npm": ">=12.2.0 <13"
+    "node": ">=26.15.1 <27",
+    "npm": ">=12.2.3 <13"
   },
   "scripts": {
     "test": "node --test tests/Node/*.test.mjs",
@@ -13,6 +13,11 @@
     "spec:validate": "openspec validate --all --strict --no-interactive"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "1.14.3"
+    "@fission-ai/openspec": "2.4.2"
+  },
+  "overrides": {
+    "skills": {
+      "tar": "8.2.0"
+    }
   }
 }

@@ -1,6 +1,6 @@
 parameters:
     level: 8
-    phpVersion: 80511
+    phpVersion: 80601
     paths:
         - src
     tmpDir: tmp/phpstan

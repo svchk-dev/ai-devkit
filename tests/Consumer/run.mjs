@@ -77,20 +77,21 @@ function install(name, { packageProfile = false, alternative = false } = {}) {
     mkdirSync(directory);
     const namespace = packageProfile ? 'Acme\\Catalog' : alternative ? 'App' : 'Northwind\\Journal';
     const sourceRoot = packageProfile ? 'lib' : alternative ? 'app' : 'domain code';
+    const frameworkVersion = '13.49.0';
     const requirements = { php: '^8.5' };
     const dev = {
         'svchk-dev/ai-devkit': '0.1.0',
         'laravel/pint': '1.33.0',
-        'deptrac/deptrac': '4.7.2',
-        'laravel/boost': '2.10.3',
+        'deptrac/deptrac': '4.7.3',
+        'laravel/boost': '2.11.2',
     };
 
     if (packageProfile) {
-        requirements['illuminate/support'] = '13.48.0';
-        dev['laravel/framework'] = '13.48.0';
-        dev['orchestra/testbench'] = '11.3.0';
-        dev['phpunit/phpunit'] = '13.4.4';
-    } else requirements['laravel/framework'] = '13.48.0';
+        requirements['illuminate/support'] = frameworkVersion;
+        dev['laravel/framework'] = frameworkVersion;
+        dev['orchestra/testbench'] = '11.5.1';
+        dev['phpunit/phpunit'] = '13.4.8';
+    } else requirements['laravel/framework'] = frameworkVersion;
 
     write(directory, 'composer.json', {
         name: 'example/' + name, license: 'MIT', type: packageProfile ? 'library' : 'project',
@@ -297,7 +298,7 @@ function singleFileTransition(consumer) {
     const quality = {
         php: ['docker', ...dockerCommand(directory), 'php'],
         pint: { 'cache-file': 'tmp/consumer-pint.cache' },
-        phpstan: { paths: [sourceRoot], phpVersion: 80511 },
+        phpstan: { paths: [sourceRoot], phpVersion: 80601 },
     };
     write(directory, '.devkit', { ...created, ...policy, quality });
 

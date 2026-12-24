@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { resolve, relative, dirname, sep } from 'node:path';
+import { resolve, relative, dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,8 +22,10 @@ visit(root);
 for (const path of files) {
     const content = readFileSync(path, 'utf8');
     const name = relative(root, path);
+    // OpenSpec emits these generated reference files without a final newline.
+    const generatedReference = name.startsWith(join('.agents', 'skills', 'openspec-explore', 'references') + sep);
 
-    if (!content.endsWith('\n') || content.includes('\r')) errors.push(`${name}: invalid newline`);
+    if (content.includes('\r') || (!generatedReference && !content.endsWith('\n'))) errors.push(`${name}: invalid newline`);
     content.split('\n').forEach((line, index) => {
         if (/[\t ]+$/u.test(line)) errors.push(`${name}:${index + 1}: trailing whitespace`);
     });

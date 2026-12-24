@@ -214,7 +214,7 @@ separate review, Stop feedback and interruption. See the
 [acceptance evidence](openspec/changes/archive/2026-11-24-initialize-laravel-devkit/evidence.md)
 for the tested client identity and scope.
 
-The development baseline is PHP 8.5, Laravel 13 and Node 26. See
+The development baseline is PHP 8.6, Laravel 13 and Node 26. See
 [development](docs/development.md) for exact pins and commands. Wider platform
 support requires its own verification.
 

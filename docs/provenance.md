@@ -8,7 +8,7 @@ the exact files selected for distribution.
 | --- | --- | --- |
 | Shared standards and profiles | Original generic engineering guidance prepared for this toolkit | MIT; product-specific examples and procedures excluded |
 | PHP convention rules and agent workflow | Development tooling extracted/generalized from the owner's existing project | Review exact transferred files and remove adopter-specific policy before public readiness |
-| OpenSpec-generated project skills | OpenSpec 1.14.3, MIT, author OpenSpec | Generator-owned development resources; excluded from Composer exports |
+| OpenSpec-generated project skills | OpenSpec 2.4.2, MIT, author OpenSpec | Generator-owned development resources installed in project scope; excluded from Composer exports |
 | Boost-generated Laravel/testing/inference skills | Laravel Boost, MIT, author Laravel | Not bundled or forked here; consumers obtain them from Boost |
 | Composer/npm dependencies | Their upstream package metadata and licenses | Lockfiles retain identity; vendor/node_modules are excluded from exports |
 
@@ -30,7 +30,7 @@ reviewed export archive; a secret-pattern scan alone is insufficient.
 | config/*, bin/*, adapters/*, resources/boost/* | Original shared configurations, entry points and distinctive templates/skills |
 | plugins/ai-devkit/* | Codex manifest and generated copies of toolkit-owned hooks, helpers, skills and notices |
 | tests/*, tooling/*, Makefile, Dockerfile, manifests and CI | Owner-authored development/acceptance support with generic disposable fixtures |
-| .agents/skills/openspec-*/SKILL.md | Generated OpenSpec resources retaining metadata; license reproduced in THIRD_PARTY_NOTICES |
+| .agents/skills/openspec*/ | Generated OpenSpec skills and references retaining upstream metadata; license reproduced in THIRD_PARTY_NOTICES |
 
 This ledger describes origins without importing a private repository inventory
 or naming any private consumer. The owner requested extraction of reusable

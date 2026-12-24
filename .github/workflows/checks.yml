@@ -19,7 +19,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - name: Select pinned npm
-        run: npm install --global npm@12.2.0 --no-audit --no-fund
+        run: npm install --global npm@12.2.3 --no-audit --no-fund
       - name: Install locked tooling
         run: make setup
       - name: Run maintained local checks

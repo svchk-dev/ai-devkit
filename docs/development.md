@@ -1,9 +1,11 @@
 # Development
 
-Use Node 26.11.1, npm 12.2.0, GNU Make and Docker. The standalone image pins PHP
-8.5.11 and Composer 2.10.3. Run `make setup` to build it and install both locked
-dependency sets. `make check` runs `node bin/devkit.mjs doctor` before formatting,
-type analysis, PHP tests, Node tests and documentation/OpenSpec checks.
+Use Node 26.15.1, npm 12.2.3, GNU Make and Docker. The standalone image pins PHP
+8.6.1 and Composer 2.11.4 by OCI index digest and installs system packages from
+signed Debian Trixie snapshots dated 2026-12-24. Run `make setup` to build it and
+install both locked dependency sets. `make check` runs `node bin/devkit.mjs
+doctor` before formatting, type analysis, PHP tests, Node tests and
+documentation/OpenSpec checks.
 `make check-docs` needs only Node/npm.
 
 Use `make composer ARGS='validate --strict'` for Composer commands. Set
@@ -17,10 +19,10 @@ This repository uses a tooling-internal architecture: PHP extensions are under
 own responsibilities. The Main/Admin/Web/Console/Api default describes consumers,
 not this toolkit's implementation. Generated OpenSpec skills stay generator-owned.
 
-The initial verified platform targets PHP 8.5 and Laravel 13. Do not infer a wider
-support matrix from dependency version constraints. Hosted checks and publication
-remain pending until they actually run. Keep work local without explicit push or
-publication instructions.
+The standalone verification target is PHP 8.6 and Laravel 13. The Composer
+package requires PHP `^8.5`. Hosted checks and publication remain pending until
+they actually run. Keep work local without explicit push or publication
+instructions.
 
 The checkout uses Pint for formatting and PHPUnit for tests against real
 Laravel classes and traits. Its adapter declares `src` and a custom architecture
@@ -28,12 +30,11 @@ command directly. Only the independent package fixture selects `laravel-package`
 and needs Testbench. Consumer fixtures install Boost and Deptrac themselves.
 The checkout runs PHPStan without Larastan.
 
-The independent development graph selects Laravel 13.44.1 and PHPUnit 13.4.4.
-The first attempted older pins were rejected by Composer advisories. The
-[Laravel advisory](https://github.com/laravel/framework/security/advisories/GHSA-63hm-g96r-2m2q)
-identifies the fixed 13.x range and the
-[PHPUnit advisory](https://github.com/sebastianbergmann/phpunit/security/advisories/GHSA-9vw2-f4vp-x7gf)
-identifies 13.4.4. Advisory blocking remains enabled.
+The standalone and generated consumer graphs use Laravel 13.49.0, Pint 1.33.0,
+PHPStan 2.4.1 and Symfony Process 8.2.2. The standalone checkout and package host
+select PHPUnit 13.4.8 because Testbench Core 11.8.1 excludes PHPUnit 13.5 and
+later. Composer advisory blocking remains enabled. Locked dependency installs
+and consumer acceptance were exercised on PHP 8.5.11 and PHP 8.6.1.
 
 Use make test-consumer for independent application/default-layout,
 application/framework-native override and package-host acceptance. The suite owns

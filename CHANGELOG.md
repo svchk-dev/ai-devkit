@@ -4,6 +4,10 @@
 
 - Remove Deptrac, Larastan, Boost and Testbench from the source checkout's
   development dependencies. Consumer profiles and requirements stay unchanged.
+- Refresh the Composer verification dependencies and exercise the quality tools
+  with PHPStan 2.4.1 and Symfony Process 8.2.2 on PHP 8.5.11 and 8.6.1.
+- Use PHP 8.6.1 and Composer 2.11.4 in the standalone tool image, with Node
+  26.15.1 and npm 12.2.3 in local and hosted verification.
 
 ## v0.11.1 (2026-12-24)
 
